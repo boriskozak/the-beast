@@ -264,7 +264,7 @@
     p.fog = m.fog;
     p.side = m.side;
     p.colorNode = materialColor.mul(uDown.mix(uUp, normalWorld.y.mul(0.5).add(0.5)).add(uSunC.mul(normalWorld.dot(uSun).max(0))));
-    if (own(m) && !m.map && m.color.getHex() > 14540253) p.color = new W3.Color("#4a4d52");
+    if (own(m) && !m.map && m.color.getHex() > 14540253 && !m.customProgramCacheKey().startsWith("ground")) p.color = new W3.Color("#4a4d52");
     else if (!(m.metalness < 0.5)) p.color = m.color.clone().lerp(new W3.Color("#8a8f96"), 0.5);
     isPlain.add(p);
     return m.__plain = p;
