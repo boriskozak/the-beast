@@ -4,7 +4,7 @@
 <meta property="og:title" content="Race me in Beast"><meta property="og:description" content="Tap to join. Pick who you play, vote on the place, race."><meta property="og:type" content="website"><meta property="og:url" content="https://boriskozak.github.io/the-beast/"><meta property="og:image" content="https://boriskozak.github.io/the-beast/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bowlby+One&display=swap">
-<link rel="stylesheet" href="game.css"></head>
+<link rel="stylesheet" href="game.css"><style id="gfx">#eng{position:fixed;max-width:60vw;text-align:center;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9;font:600 13px/1 "Barlow Condensed",Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}#swap{position:absolute;left:50%;transform:translateX(-50%);bottom:max(2px,calc(env(safe-area-inset-bottom) - 12px));min-height:40px;padding:0 14px;border:0;background:none;color:#fff;opacity:.8;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 3px #000;white-space:nowrap}#why{max-width:300px;font-size:15px;line-height:1.3;margin:0;color:#fff;text-align:center;text-shadow:0 1px 3px #000}@media(orientation:landscape) and (max-height:520px){#go{flex-wrap:wrap}#why{order:-1;flex-basis:100%;max-width:none;font-size:14px}}@media(max-height:300px){#why{display:none}}#title:has(#swap:not([hidden])){padding-bottom:calc(max(2px,env(safe-area-inset-bottom) - 12px) + 44px)}</style></head>
 <body>
 <canvas id="c" aria-label="Game view"></canvas><div id="vig"></div><div id="speed"></div>
 <div id="hud" hidden>
@@ -23,7 +23,8 @@
 <div id="ban"><h2></h2><p></p></div>
 <div id="fly"><svg id="us" viewBox="0 0 100 62"></svg><p></p></div>
 <div id="menu" hidden></div>
-<div id="title"><div id="logo"><h1>Beast</h1><p>Colin, Sam, Jonny, Mike and Boris take the van out</p></div><div id="go"><button id="play" disabled>Loading</button><div id="load"><i></i></div></div></div>
-<script src="lib/three.min.js"></script>
-<script src="js/core.js"></script><script src="js/van.js"></script><script src="js/humans.js"></script><script src="js/people.js"></script><script src="js/folk.js"></script><script src="js/post.js"></script><script src="js/crowd.js"></script><script src="js/cars.js"></script><script src="js/world.js"></script><script src="js/life.js"></script><script src="js/home.js"></script><script src="js/places.js"></script><script src="js/band.js"></script><script src="js/deals.js"></script><script src="js/events.js"></script><script src="js/online.js"></script><script src="js/pad.js"></script><script src="js/audio.js"></script><script src="js/game.js"></script>
+<div id="title"><div id="logo"><h1>Beast</h1><p>Colin, Sam, Jonny, Mike and Boris take the van out</p></div><div id="go"><button id="play" disabled>Loading</button><p id="why" hidden></p><div id="load"><i></i></div></div><button id="swap" hidden></button></div>
+<div id="eng" hidden></div>
+<script src="gpu/start.js"></script>
+<script>startBeast("lib/three.min.js", ["js/core.js", "js/van.js", "js/humans.js", "js/people.js", "js/folk.js", "js/post.js", "js/crowd.js", "js/cars.js", "js/world.js", "js/life.js", "js/home.js", "js/places.js", "js/band.js", "js/deals.js", "js/events.js", "js/online.js", "js/pad.js", "js/audio.js", "js/game.js"]);</script>
 </body></html>
