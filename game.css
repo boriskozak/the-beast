@@ -123,3 +123,13 @@ button#obj{display:block;text-align:left;max-width:100%}#ev{display:none;margin-
 @media(orientation:landscape) and (max-height:520px){#ev{font-size:15px;margin-top:5px}#evBig{font-size:28px}#evBar{margin:4px 0 5px;width:134px}#tr #evQuit{position:absolute;right:112px;top:0}.event #toast{top:16%}}
 #hud.award~#ban{top:7%}
 @media(orientation:landscape){#hud.award~#ban{top:auto;bottom:3%}}
+
+/* small phone screens, and short ones while the browser shows its bars */
+@media(orientation:portrait) and (max-width:430px){#stick{left:12px;width:116px;height:116px}#mph{left:0;width:140px}}
+@media(orientation:portrait) and (max-width:389px),(orientation:portrait) and (max-width:430px) and (max-height:600px){#ped{transform:scale(.9);transform-origin:right bottom}#ctx{bottom:228px;gap:6px}#ctx button{min-height:44px}}
+@media(orientation:portrait) and (max-width:350px){#ped{transform:scale(.78)}#stick{width:100px;height:100px}}
+@media(orientation:landscape) and (max-height:520px){#tr{flex-direction:row;align-items:center}#tr #evQuit{position:static;order:-1}}
+@media(orientation:landscape) and (max-height:385px){#stick{bottom:14px;width:120px;height:120px}#mini,#fbar,#evBar{width:112px}#mini{height:77px}#obj{margin-top:5px;font-size:15px}#obj b{font-size:16px}}
+@media(orientation:portrait) and (max-height:700px) and (max-width:430px){body:not(.pad) #toast{left:12px;top:205px;transform:none;width:56vw;text-align:left;font-size:19px}body:not(.pad) .event #toast{top:240px;width:80vw}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:760px){body:not(.pad) #mph{right:auto;left:190px;bottom:66px}}
+@media(orientation:landscape) and (max-height:400px){body:not(.pad) #toast,body:not(.pad) .event #toast{top:72px}}
