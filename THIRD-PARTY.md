@@ -3,6 +3,7 @@
 | Part | Files | License |
 |---|---|---|
 | [three.js](https://threejs.org) r158 | `lib/three.min.js` | MIT, text in `lib/three-LICENSE.txt` |
+| [three.js](https://threejs.org) r188 | inside `gpu/beast-gpu.js` | MIT, same text |
 | People, clothes and hair from [MakeHuman](http://www.makehumancommunity.org) community assets | `js/humans.js`, `js/humans2.js`, `js/moods.js`, `ppl/` | CC0 |
 | [VRM Avatar Maker](https://github.com/ffunch/vrm-avatar-maker) by Flemming Funch, used to assemble the people | the same files | MIT, text below |
 | Photo textures from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), edited | `tex/` | CC0 |

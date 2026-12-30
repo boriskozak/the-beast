@@ -1,0 +1,13 @@
+// Picks the graphics engine, then loads the game. Browsers without WebGPU, or where it fails to start, get the WebGL game.
+window.startBeast = async function (scripts) {
+  const $ = id => document.getElementById(id), add = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.async = false; s.onload = ok; s.onerror = () => no(new Error('could not load ' + u)); document.body.append(s); });
+  let want = 'gpu', why = ''; try { want = localStorage.getItem('beast.engine') || 'gpu'; if (+sessionStorage.getItem('beast.gpufail') > 1) { want = 'gl'; why = 'The new graphics stopped on this device. These are the regular ones.'; } } catch (e) { }
+  let port = null; if (want === 'gpu') { try { if (!navigator.gpu) throw new Error('no WebGPU'); await add('gpu/beast-gpu.js'); port = window.BeastGPU; const r = await port.setup($('c')); r.backend.device?.lost.then(i => { if (i.reason === 'destroyed') return; try { sessionStorage.setItem('beast.gpufail', 1 + +sessionStorage.getItem('beast.gpufail')); /* one restart in case the phone only took the graphics away in the background; after two, the regular graphics */ } catch (e) { return; } location.reload(); }); } catch (e) { console.warn('WebGL instead:', e.stack || e.message); port = null; why = navigator.gpu ? 'The new graphics did not start here. These are the regular ones.' : 'This browser does not have the new graphics yet. These are the regular ones.'; const c = $('c'), n = c.cloneNode(); c.replaceWith(n); } }
+  if (!port) await add('lib/three.min.js');
+  const last = scripts.pop(); await Promise.all(scripts.map(s => add(s))); // run in order, fetched together
+  if (port) port.install(); else { const o = Weather.step; let seen = null; Weather.step = function (dt) { if (window.G?.rid === 'harmony' && seen !== G.R) { this.k = .8; this.to = .85; this.t = 90; } seen = G.R; o.call(this, dt); }; } // the same storm in both, for a fair comparison
+  await add(last); const name = port ? 'WebGPU' : 'WebGL'; window.ENGINE = name;
+  const b = $('swap'); if (port || (want === 'gl' && navigator.gpu)) { b.hidden = false; b.textContent = port ? 'Compare with the old graphics' : 'Switch to the new graphics'; b.onclick = () => { try { localStorage.setItem('beast.engine', port ? 'gl' : 'gpu'); sessionStorage.removeItem('beast.gpufail'); } catch (e) { } location.reload(); }; }
+  if (why) { const w = $('why'); w.hidden = false; w.textContent = why; }
+  let n = 0, t0 = performance.now(); const tag = $('eng'); tag.textContent = name; const f = t => { n++; if (t - t0 > 1000) { tag.textContent = name + '  ' + Math.round(n * 1000 / (t - t0)) + ' fps'; n = 0; t0 = t; } requestAnimationFrame(f); }; requestAnimationFrame(f);
+};
