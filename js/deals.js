@@ -2,7 +2,7 @@
 'use strict';
 // ---------- faces: frown, open mouth, closed eyes ----------
 function giveFace(p) { // p.face = { mad, jaw, blink }, each 0 to 1
-  const M = typeof MOODS !== 'undefined' && MOODS[p.id]; if (p.face || !M) return; const g = p.mesh.geometry, n = g.attributes.position.count; g.morphAttributes.position = ['mad', 'jaw', 'blink'].map(k => { const [s, i, d] = M[k], I = new Uint16Array(unb64(i)), D = new Int8Array(unb64(d)), a = new Float32Array(n * 3); I.forEach((v, j) => { for (let c = 0; c < 3; c++) a[v * 3 + c] = D[j * 3 + c] * s; }); return new T3.BufferAttribute(a, 3); });
+  const M = typeof MOODS !== 'undefined' && MOODS[p.id === 'shawn' ? 'mike' : p.id]; if (p.face || !M) return; const g = p.mesh.geometry, n = g.attributes.position.count; g.morphAttributes.position = ['mad', 'jaw', 'blink'].map(k => { const [s, i, d] = M[k], I = new Uint16Array(unb64(i)), D = new Int8Array(unb64(d)), a = new Float32Array(n * 3); I.forEach((v, j) => { for (let c = 0; c < 3; c++) a[v * 3 + c] = D[j * 3 + c] * s; }); return new T3.BufferAttribute(a, 3); });
   g.morphTargetsRelative = true; g.dispose(); p.mesh.updateMorphTargets(); p.mesh.material.needsUpdate = true; const f = p.mesh.morphTargetInfluences; p.face = { set mad(v) { f[0] = v; }, set jaw(v) { f[1] = v; }, set blink(v) { f[2] = v; } };
 }
 // seated; yaw turns the head towards the driver

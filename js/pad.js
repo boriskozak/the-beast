@@ -32,6 +32,7 @@ const Pad = {
     const s = this.read(), A = this.api; if (!s) { if (this.on) this.use(false); return; } this.g = s.g; if (s.busy) { this.use(true); this.quiet = performance.now(); } if (!this.on) return;
     const hit = {}; for (const n of this.names) { const d = s.b[n] > .5; hit[n] = d && !this.was[n]; this.was[n] = d; }
     const dz = (x, y, z = .14) => { const l = Math.hypot(x, y); if (l < z) return [0, 0]; const k = Math.min(1, (l - z) / (.95 - z)) / l; return [x * k, y * k]; }, [lx, ly] = dz(s.a[0], s.a[1]), [rx, ry] = dz(s.a[2], s.a[3]), l = this.layer(), I = A.inp, G = A.G, held = n => s.b[n] > .5;
+    if (Shawn.pad(hit)) return;
     if (l !== this.last) { A.release(); this.last = l; this.hintKey = ''; }
     if (l === 'menu' || l === 'deal' || l === 'title') {
       this.keep(); const d = held('up') || ly < -.55 ? 'up' : held('down') || ly > .55 ? 'down' : held('left') || lx < -.55 ? 'left' : held('right') || lx > .55 ? 'right' : ''; if (d !== this.dir) { this.dir = d; this.rep = .38; if (d) this.move(d); } else if (d && (this.rep -= dt) < 0) { this.rep = .12; this.move(d); }
@@ -39,7 +40,7 @@ const Pad = {
     } else if (l === 'jam') { if (hit.cross || hit.square || hit.r2 || hit.r1 || hit.l1 || hit.l2) A.jam(); if (hit.triangle) A.jamQuit(); }
     else if (l === 'cook') { I.wood = held('cross') || s.b.r2 > .2 ? 1 : 0; I.vent = held('square') || s.b.l2 > .2 ? 1 : 0; }
     else {
-      const foot = G.onFoot, inside = G.inside, c = G.cam; if (rx || ry) { c.yaw -= rx * Math.abs(rx) ** .5 * 2.7 * dt; c.pitch = clamp(c.pitch + ry * 1.7 * dt, inside ? -1.45 : -.6, inside ? 1.45 : 1.2); c.hold = 1.2; } if (hit.options) return A.map(); if (hit.touch || hit.create) return A.who();
+      const foot = G.onFoot, inside = G.inside, c = G.cam; if (rx || ry) { c.yaw -= rx * Math.abs(rx) ** .5 * 2.7 * dt; c.pitch = clamp(c.pitch + ry * 1.7 * dt, inside ? -1.45 : -.6, inside ? 1.45 : 1.2); c.hold = 1.2; } if (hit.options) return A.map(); if (hit.touch || hit.create) return Calls.ring ? Calls.answer() : A.who();
       if (foot || inside) { I.x = lx; I.y = ly; I.gas = I.brake = I.boost = I.drift = 0; if (inside) { if (hit.cross) A.act(0); if (hit.square) A.act(1); } } else { I.x = Math.sign(lx) * Math.abs(lx) ** 1.35; I.y = 0; I.gas = s.b.r2 > .06 ? Math.min(1, s.b.r2 * 1.05) : 0; I.brake = s.b.l2 > .06 ? Math.min(1, s.b.l2 * 1.05) : 0; I.boost = held('cross') ? 1 : 0; I.drift = held('square') || held('r1') ? 1 : 0; const h = held('l3') || held('l1'); if (h !== !!this.horn) { this.horn = h; A.horn(h ? 1 : 0); } }
       if (hit.triangle) A.out(); if (hit.up) A.inside(); if (hit.down) A.cook(); if (hit.left) A.radio(); if (hit.right) A.lights(); if (hit.r3 || (foot && hit.r1)) A.view();
     }

@@ -5,7 +5,8 @@ const CREW = [
   { id: 'sam', name: 'Sam', role: 'Smooth operator', perk: 'Grip', perkText: 'Beast holds the road harder in corners', bg: ['#2f9fc4', '#123a63'] },
   { id: 'jonny', name: 'Jonny', role: 'Party up front', perk: 'Full send', perkText: 'Boost burns slower and jumps pay double', bg: ['#e8b22e', '#a5324a'] },
   { id: 'mike', name: 'Mike', role: 'First one packed', perk: 'Quick start', perkText: 'Beast pulls away harder', bg: ['#4f8f6a', '#17463c'], late: 1 },
-  { id: 'boris', name: 'Boris', role: 'Trip planner', perk: 'Second wind', perkText: 'Boost refills on its own, four times as fast', bg: ['#8a6bd1', '#33265f'], late: 1 }
+  { id: 'boris', name: 'Boris', role: 'Trip planner', perk: 'Second wind', perkText: 'Boost refills on its own, four times as fast', bg: ['#8a6bd1', '#33265f'], late: 1 },
+  { id: 'shawn', name: 'Dr Shawn', role: 'Always on call', perk: 'On call', perkText: 'Gets paged to the ER for cash, day or night', bg: ['#3fb0a0', '#12403f'], late: 1 }
 ];
 const HATS = { brendan: J => flatCap(J), c2: J => beanie(J, '#c8452f', '#efe6d4'), c5: J => beanie(J, '#e9e2d2', '#3f6f7c') }; // see band.js
 const unb64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
@@ -52,6 +53,7 @@ function makePerson(id) {
   if (id === 'mike') { const b = mesh(new T3.TorusGeometry(.0335, .006, 8, 26).scale(.86, .86, 1.7), M('#1f3fae', .6), false), d = new T3.Vector3(J.hand[0] - J.el[0], J.hand[1] - J.el[1], J.hand[2] - J.el[2]).applyAxisAngle(new T3.Vector3(0, 0, 1), -ARM_A); b.position.copy(d).multiplyScalar(.93); b.quaternion.setFromUnitVectors(new T3.Vector3(0, 0, 1), d.normalize()); aL.c.add(b); }
   if (id === 'sam' || id === 'jonny' || id === 'mike') { const ew = eyewear(id); ew.position.set(0, J.eye[1] - J.neck[1], J.eye[2] - .082 - J.neck[2]); ew.scale.setScalar(.98); head.add(ew); }
   if (HATS[id]) { const h = HATS[id](J); h.position.set(0, -J.neck[1], -J.neck[2]); head.add(h); }
+  if (id === 'shawn') Shawn.dress({ g: hg, J, head, torso, h0, hz });
   if (id === 'brendan') { const c = chains(hg, J); c.position.set(0, -h0, -hz); torso.add(c); }
   { const sh = new T3.Mesh(new T3.PlaneGeometry(.95, .8).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ map: TEX.puff, color: '#000', transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 })); sh.position.y = .035; g.add(sh); g.userData.sh = sh; }
   const arm = (o, s) => ({ o, S: new T3.Vector3(s * J.sh[0], J.sh[1] - h0, J.sh[2] - hz), v: o.c.position.clone(), h: new T3.Vector3(s * (J.hand[0] - J.el[0]), J.hand[1] - J.el[1], J.hand[2] - J.el[2]).applyAxisAngle(new T3.Vector3(0, 0, 1), -s * ARM_A) });
