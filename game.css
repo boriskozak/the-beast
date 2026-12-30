@@ -136,3 +136,16 @@ button#obj{display:block;text-align:left;max-width:100%}#ev{display:none;margin-
 .award #toast{display:none}
 @media(min-width:700px){.crew{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #hud.perched #stick{display:none}
+
+/* online races */
+#play{padding:0 24px}#go{display:flex;flex-direction:column;align-items:center;gap:12px}#netGo{min-width:210px;min-height:52px;padding:0 20px;border-radius:14px;background:rgba(12,14,18,.72);border:2px solid var(--sun);color:#fff;font-size:20px;font-weight:700;display:grid;place-items:center;text-decoration:none}#netWho{margin:0;font-size:21px;font-weight:700;text-shadow:0 1px 3px #000,0 0 10px #000}#netWho:empty{display:none}
+a.opt{display:block;color:#fff;text-decoration:none}
+#net h3 span{color:var(--sun)}#netSay{font-size:20px;margin:0 0 10px}
+.arena{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.arena button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:9px 8px 10px;border-radius:14px;background:#23272f;text-align:left;border:3px solid transparent}.arena .cur{border-color:var(--sun);background:#4d3411}
+.arena svg{width:100%;height:auto;aspect-ratio:100/60;max-height:104px;fill:none;stroke:#b56bff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.arena b{font-size:clamp(15px,4.3vw,20px);line-height:1.1;margin-top:5px}.arena small{font-size:15px;line-height:1.15;color:#c3c8d0;font-weight:500;margin-top:2px}.arena span{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:auto;padding-top:7px;min-height:39px}.arena em{font-style:normal;font-size:16px;font-weight:700;margin-left:3px}
+.arena img{width:27px;height:27px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:2px solid}
+.folks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-bottom:12px}.folks>*{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:18px;line-height:1.15}.folks img{width:68px;height:68px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:4px solid transparent;margin-bottom:4px}.folks small{font-size:15px;color:#c3c8d0;font-weight:500}.folks .away{opacity:.45}.pick button{padding:6px 2px 8px;border-radius:14px;background:none}.pick .cur{background:#235d87}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 8px 0 4px}
+#netPill{display:block;min-height:40px;margin-top:8px;padding:4px 13px;border-radius:12px;background:var(--glass);border:1.5px solid rgba(255,255,255,.4);font-size:16px;font-weight:700;line-height:1.1;text-align:left}#netPill[hidden]{display:none}#netPill.hot{background:#7a4a12;border-color:var(--sun)}.pad #netPill{order:-2;margin:0 0 10px}#hud.inside #netPill,.award #netPill{display:none}
+@media(orientation:landscape) and (max-height:520px){.arena svg{max-height:52px}#net .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-width:none}#net .res li{margin:0;padding:6px 12px}#go{flex-direction:row;justify-content:center;align-items:center;flex-wrap:wrap}#go #load{order:3}#netWho{flex:1 0 100%}#netPill{min-height:36px;margin-top:5px;font-size:15px}}
+@media(orientation:portrait){#hud:has(#toast.on) #netPill{visibility:hidden}}
