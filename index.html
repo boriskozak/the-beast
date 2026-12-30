@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Beast: the road trip</title>
+<meta name="description" content="A snowy 3D open-world driving game for phones, tablets and desktop, with touch, keyboard and game controller (PS5, Xbox) support, set in winter, in the spirit of GTA. Drive a modded grey camper van called Beast from a red house in the Poconos to Big Boulder, Louisville's bourbon trail, Yosemite Valley, Tremblant's ski village, the Grand Canyon, a Montclair block party with a DJ, and a Commanders at Eagles game in Philadelphia. Switch characters, walk around inside the van, get out and walk, cook at the smoker, race other vans, and race friends online.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bowlby+One&display=swap">
+<link rel="stylesheet" href="game.css"></head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas><div id="vig"></div><div id="speed"></div>
+<div id="hud" hidden>
+  <div id="tl"><canvas id="mini" width="330" height="226"></canvas><div id="fbar"><i id="fuel2"></i></div><div id="obj"><b></b><span></span></div></div>
+  <div id="tr"><div id="cash">$0</div><div class="row"><button id="bMap" aria-label="Map and teleport"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Zm0 0v13m6-10.5v13"/></svg></button><button id="bWho" aria-label="Switch character"><img id="face" alt=""></button></div><div class="row small"><button id="bRadio" aria-label="Change radio station"><svg viewBox="0 0 24 24"><path d="M4 9h16v10H4zM7 9l9-5M8 14h.01M13 12.5h4m-4 3h4"/></svg></button><button id="bCam" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button id="bLight" aria-label="Lights"><svg viewBox="0 0 24 24"><path d="M12 5c-5 0-8 3-8 7s3 7 8 7zM15 7h5m-5 5h6m-6 5h5"/></svg></button></div></div>
+  <div id="toast" role="status"></div>
+  <div id="ctx"><button id="bCook"></button><button id="bDo" hidden></button><button id="bNext" hidden></button><button id="bIn"></button><button id="bOut"></button></div>
+  <div id="stick"><i></i></div>
+  <div id="ped"><button id="pBoost"><i id="fuel"></i><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 1.700 2C11 8 10.500 5.500 12 3z"/></svg><span>Boost</span></button><button id="pDrift"><svg viewBox="0 0 24 24"><path d="M5 20c0-5 3-5 3-9S6 6 6 4m12 16c0-5-3-5-3-9s2-5 2-7"/></svg><span>Drift</span></button><button id="pHorn"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6l-6 4zM16.500 9.500a4 4 0 0 1 0 5M19 7a8 8 0 0 1 0 10"/></svg><span>Horn</span></button><button id="pBrake"><svg viewBox="0 0 24 24"><path d="M5 8h14v8H5zM9 11v2m3-2v2m3-2v2"/></svg><span>Brake</span></button><button id="pGas"><svg viewBox="0 0 24 24"><path d="m6 13 6-6 6 6M6 18l6-6 6 6"/></svg><span>Gas</span></button></div>
+  <div id="hints"></div>
+  <div id="mph"><b>0</b> mph</div>
+</div>
+<div id="cook" data-pad="✕ Add wood     □ Open vent" hidden><div id="cName"></div><div id="gauge"><i id="zone"></i><i id="need"></i><span class="l">150°F</span><span class="r">400°F</span></div><div id="cBar"><i></i></div><div class="row"><button id="cVent">Open vent</button><div id="cTemp">150°</div><button id="cWood">Add wood</button></div></div>
+<div id="jam" data-pad="✕ Play     △ Leave" hidden><div id="jName">Tap Play when a note hits the ring</div><canvas id="jLane" width="960" height="150"></canvas><div class="row"><button id="jPlay">Play</button><button id="jQuit">Leave</button></div></div>
+<div id="deal" hidden><div class="row"><b id="dCount"></b><button id="dQuit">Hang up</button></div><div class="bars"><label>Deal<i id="dMeter"><u></u></i></label><label>The guys' patience<i id="dNerve"><u></u></i></label></div><p id="dWho"></p><p id="dSay"></p><i id="dTime"><u></u></i><div id="dOpts"></div></div>
+<div id="ban"><h2></h2><p></p></div>
+<div id="fly"><svg id="us" viewBox="0 0 100 62"></svg><p></p></div>
+<div id="menu" hidden></div>
+<div id="title"><div id="logo"><h1>Beast</h1><p>Colin, Sam and Jonny take the van out</p></div><div id="go"><button id="play" disabled>Loading</button><div id="load"><i></i></div></div></div>
+<script src="lib/three.min.js"></script>
+<script src="js/core.js"></script><script src="js/van.js"></script><script src="js/humans.js"></script><script src="js/people.js"></script><script src="js/folk.js"></script><script src="js/post.js"></script><script src="js/crowd.js"></script><script src="js/cars.js"></script><script src="js/world.js"></script><script src="js/life.js"></script><script src="js/places.js"></script><script src="js/band.js"></script><script src="js/deals.js"></script><script src="js/pad.js"></script><script src="js/audio.js"></script><script src="js/game.js"></script>
+</body></html>
