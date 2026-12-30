@@ -67,7 +67,7 @@ const Deals = {
   on: null, api: null,
   start() {
     const A = this.api, G = window.G; if (this.on || !A.ready()) return; A.busy(true); A.fade(() => {
-      if (!Desk.g) { Desk.make(); A.body.add(Desk.g); Desk.headset(G.crew.sam); this.me = new Image(); this.me.src = G.faces.sam; } for (const k in G.crew) giveFace(G.crew[k]); Desk.g.visible = Desk.hs.visible = true;
+      if (!Desk.g) { Desk.make(); A.body.add(Desk.g); Desk.headset(G.crew.sam); this.me = new Image(); this.me.crossOrigin = 'anonymous'; this.me.src = G.faces.sam; } for (const k in G.crew) giveFace(G.crew[k]); Desk.g.visible = Desk.hs.visible = true;
       const need = 3 + Math.min(4, G.save.shifts || 0), q = CLIENTS.map((_, i) => i).sort(() => Math.random() - .5); this.on = { t: 0, ph: 'ring', pt: 0, need, won: 0, lost: 0, nerve: 100, made: 0, order: q, n: 0, meter: 0, kinds: {}, kt: 0, mood: 0, asks: ASKS.map((_, i) => i).sort(() => Math.random() - .5), a: 0, side: 0 }; document.getElementById('deal').hidden = false; document.getElementById('hud').classList.add('busy', 'dealing'); this.next();
     });
   },

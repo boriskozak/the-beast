@@ -209,6 +209,7 @@
     wide.quaternion.setFromRotationMatrix(cam.matrixWorld);
     cone(wide, fr);
   };
+  var part = (o, m) => o.geometry?.attributes.position?.count > (m.clearcoat > 0 ? 9e3 : 1e5) || m.transparent && !m.isMeshBasicMaterial && !m.isShaderMaterial && o.isMesh ? 20 : 40;
   var rank = (o) => {
     const m = mat(o);
     if (o.renderOrder < -5 || m === Sky.dome?.material) return 1;
@@ -216,7 +217,7 @@
     if (m.polygonOffset && m.map && o.geometry.attributes.position.count > 400) return 8;
     let own2 = 0;
     for (let p = o; p; p = p.parent) if (p.__own) own2 = p.__own;
-    if (!o.frustumCulled && !o.isInstancedMesh) return own2 || 300;
+    if (!o.frustumCulled && !o.isInstancedMesh) return own2 === 20 ? part(o, m) : own2 || 300;
     let s = o.boundingSphere;
     if (!s) {
       const g = o.geometry;
@@ -228,9 +229,9 @@
     }
     S.copy(s).applyMatrix4(o.matrixWorld);
     const d1 = Math.max(1, S.center.distanceTo(wide.position) - S.radius), d2 = Math.max(1, S.center.distanceTo(eye.position) - S.radius), a2 = fr.intersectsSphere(S) && S.radius / d1 > 0.06, b2 = fr2.intersectsSphere(S) && S.radius / d2 > 0.06;
-    if (own2 && (a2 || b2)) return own2;
+    if (own2 && (a2 || b2)) return own2 === 20 ? part(o, m) : own2;
     const v = G.van;
-    if (S.radius < 4 && v && Math.hypot(S.center.x - v.x, S.center.z - v.z) < 4.5) return o.__own = 22;
+    if (S.radius < 4 && v && Math.hypot(S.center.x - v.x, S.center.z - v.z) < 4.5) return o.__own = 42;
     return a2 ? 200 + Math.min(300, d1) : b2 ? 520 + Math.min(300, d2) : 1e3 + Math.min(d1, d2);
   };
   var white = new W3.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
@@ -496,7 +497,7 @@
       const todo = (Q.need ? Q.needKinds : 0) + [...Q.flight].reduce((a2, w) => a2 + w.fresh, 0);
       peak = Math.max(peak, got + todo);
       Q.part = peak ? got / peak : 0;
-      Q.stage = low < 10 ? "the road" : low < 30 ? "Beast" : low < 100 ? "the guys" : low < 1e3 ? "the neighborhood" : "";
+      Q.stage = low < 10 ? "the road" : low < 50 ? "Beast" : low < 100 ? "the guys" : low < 1e3 ? "the neighborhood" : "";
       if (!Q.look && low >= 10 && !Q.loose) Q.look = true;
       WARM.done = Q.done;
       WARM.left = Q.left || 0;

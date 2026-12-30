@@ -4,7 +4,7 @@
 |---|---|---|
 | [three.js](https://threejs.org) r158 | `lib/three.min.js` | MIT, text in `lib/three-LICENSE.txt` |
 | [three.js](https://threejs.org) r188, changed slightly | inside `gpu/beast-gpu.js` | MIT, the same text |
-| People, clothes and hair from [MakeHuman](http://www.makehumancommunity.org) community assets | `js/humans.js`, `js/humans2.js`, `js/humans3.js`, `js/humans4.js`, `js/moods.js`, `ppl/` | CC0 |
+| People, clothes and hair from [MakeHuman](http://www.makehumancommunity.org) community assets | `js/humans.js`, `js/humans2.js`, `js/humans3.js`, `js/humans4.js`, `js/humans5.js`, `js/humans6.js`, `js/moods.js`, `ppl/` | CC0 |
 | [VRM Avatar Maker](https://github.com/ffunch/vrm-avatar-maker) by Flemming Funch, used to assemble the people | the same files | MIT, text below |
 | Photo textures from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), edited | `tex/` | CC0 |
 | Bowlby One and Barlow Condensed, loaded from [Google Fonts](https://fonts.google.com) | not included here | SIL Open Font License |

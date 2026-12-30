@@ -4,9 +4,9 @@ const CREW = [
   { id: 'colin', name: 'Colin', role: 'Owner of Beast', perk: 'Pitmaster', perkText: 'Wider sweet spot on the smoker', bg: ['#e0662f', '#5b1f3d'] },
   { id: 'sam', name: 'Sam', role: 'Smooth operator', perk: 'Grip', perkText: 'Beast holds the road harder in corners', bg: ['#2f9fc4', '#123a63'] },
   { id: 'jonny', name: 'Jonny', role: 'Party up front', perk: 'Full send', perkText: 'Boost burns slower and jumps pay double', bg: ['#e8b22e', '#a5324a'] },
-  { id: 'mike', name: 'Mike', role: 'First one packed', perk: 'Quick start', perkText: 'Beast pulls away harder', bg: ['#4f8f6a', '#17463c'], late: 1 },
-  { id: 'boris', name: 'Boris', role: 'Trip planner', perk: 'Second wind', perkText: 'Boost refills on its own, four times as fast', bg: ['#8a6bd1', '#33265f'], late: 1 },
-  { id: 'shawn', name: 'Dr Shawn', role: 'Always on call', perk: 'On call', perkText: 'Gets paged to the ER for cash, day or night', bg: ['#3fb0a0', '#12403f'], late: 1 }
+  { id: 'mike', name: 'Mike', role: 'First one packed', perk: 'Quick start', perkText: 'Beast pulls away harder', bg: ['#4f8f6a', '#17463c'], late: 'humans3' },
+  { id: 'boris', name: 'Boris', role: 'Trip planner', perk: 'Second wind', perkText: 'Boost refills on its own, four times as fast', bg: ['#8a6bd1', '#33265f'], late: 'humans6' },
+  { id: 'shawn', name: 'Dr Shawn', role: 'Always on call', perk: 'On call', perkText: 'Gets paged to the ER for cash, day or night', bg: ['#3fb0a0', '#12403f'], late: 'humans4' }
 ];
 const HATS = { brendan: J => flatCap(J), c2: J => beanie(J, '#c8452f', '#efe6d4'), c5: J => beanie(J, '#e9e2d2', '#3f6f7c') }; // see band.js
 const unb64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
