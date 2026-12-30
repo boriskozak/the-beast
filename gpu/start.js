@@ -1,7 +1,7 @@
 // Picks the graphics engine, then loads the game. Browsers without WebGPU, or where it fails, get the WebGL game.
 // Each loading step is written down, so that after a crash the next visit knows where it stopped, starts lighter, and says so on the title screen.
 window.startBeast = async function (three, scripts) {
-  const V = 'r2', stats = /[?&]stats\b/.test(location.search), $ = id => document.getElementById(id), add = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.async = false; s.onload = ok; s.onerror = () => no(new Error('could not load ' + u)); document.body.append(s); });
+  const V = 'r2', stats = /[?&]stats\b/.test(location.search), $ = id => document.getElementById(id), add = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = Upd.url(u); s.async = false; s.onload = ok; s.onerror = () => no(new Error('could not load ' + u)); document.body.append(s); });
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const small = matchMedia('(pointer:coarse)').matches || /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), born = performance.now();
   const Q = () => window.Quick?.on ? window.Quick : null, meter = progress(small, get('beast.gfx.secs'), secs => put(port ? 'beast.gfx.secs' : 'beast.gfx.secs.gl', secs));
@@ -34,7 +34,7 @@ window.startBeast = async function (three, scripts) {
       if (port && !warm && window.G?.ready && Post.Q && !shown && !asking && dark < 9) asking = port.check(rend).then(v => { asking = null; if (v > 5) shown = true; else if (++dark > 7) drop('no picture came out' + (port.problems[0] ? ', ' + port.problems[0] : '')); }).catch(() => { asking = null; }); if (port && spent && G.mode === 'play' && !document.hidden && !run.slow) { const v = real * 1000 / (t - t0); crawl = v < 20 ? crawl + 1 : Math.max(0, crawl - 2); if (stats) window.CRAWL = crawl; if (crawl > 30) { run.slow = 1; put('beast.gfx.plan', { at: level + 1, v: V, slow: 1 }); fell(run, `ran slowly, ${Math.round(v)} pictures a second`); mark(); } } if (port && level === 1 && spent && !noSharp && !run.sharp) { quick = n * 1000 / (t - t0) > 100 ? quick + 1 : 0; if (quick > 2) { run.sharp = 1; mark(); port.sharpen(2.4e6); } } n = 0; t0 = t; } requestAnimationFrame(f); }; requestAnimationFrame(f);
 };
 // asks the browser to fetch files now, all together, before their turn to run comes
-function soon(list, as = 'script') { for (const u of list) { const l = document.createElement('link'); l.rel = 'preload'; l.as = as; if (as === 'image') l.crossOrigin = 'anonymous'; l.href = u; document.head.append(l); } }
+function soon(list, as = 'script') { for (const u of list) { const l = document.createElement('link'); l.rel = 'preload'; l.as = as; if (as === 'image') l.crossOrigin = 'anonymous'; l.href = Upd.url(u); document.head.append(l); } }
 // The loading screen: a number that always moves, what is being made right now, and a tip.
 // It goes by time: how long each step usually takes, or took on this device last time, and how far the step really is.
 function progress(small, known, keep) {
