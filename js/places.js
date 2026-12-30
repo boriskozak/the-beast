@@ -255,5 +255,6 @@ Object.assign(REGIONS, {
   tremblant: { make: tremblant, name: 'Tremblant', state: 'Quebec', spawn: [-20, 206, 1.75], hour: 16.4, fog: [90, 1100] },
   canyon: { make: canyon, name: 'Grand Canyon', state: 'Arizona', spawn: [330, 231, Math.PI / 2], hour: 16.6, fog: [200, 2100] },
   montclair: { make: montclair, name: 'Montclair', state: "Boris's block party", spawn: [84, 0, -Math.PI / 2], hour: 19.7, fog: [80, 900] },
-  linc: { make: linc, name: 'Eagles game', state: 'Philadelphia, Commanders at Eagles', spawn: [58, 110, 3.5], hour: 18.6, fog: [120, 1300] }
+  linc: { make: linc, name: 'Eagles game', state: 'Philadelphia, Commanders at Eagles', spawn: [58, 110, 3.5], hour: 18.6, fog: [120, 1300] },
+  princeton: { late: 'js/princeton.js', name: 'Princeton', state: 'New Jersey', spawn: [-120, -247.5, Math.PI / 2], hour: 16.3, fog: [100, 1100] }/*+places*/
 });

@@ -125,8 +125,8 @@ button#obj{display:block;text-align:left;max-width:100%}#ev{display:none;margin-
 .res{list-style:none;margin:0 0 14px;padding:0;max-width:520px;counter-reset:r}.res li{counter-increment:r;display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-radius:10px;font-size:20px;background:#23272f;margin-bottom:5px}.res li b::before{content:counter(r) ". "}.res .me{background:#7a4a12}.pay{font-size:24px;color:#8fe07c;margin:0 0 12px}.pay span{color:#fff;font-size:19px;margin-left:8px}
 .event #tr #evQuit{display:block}.event #tr .row.small #bRadio,.pad #tr #evQuit,.award #tl,.award #tr .row{display:none!important}.event #toast{top:31%}.pad #ev{order:-1;margin:0 0 10px;font-size:clamp(18px,3.4vh,27px)}.pad #evBig{font-size:clamp(38px,7.5vh,62px)}.pad #evBar{width:clamp(180px,24vw,300px)}
 @media(orientation:landscape) and (max-height:520px){#ev{font-size:15px;margin-top:5px}#evBig{font-size:28px}#evBar{margin:4px 0 5px;width:134px}#tr #evQuit{position:absolute;right:112px;top:0}.event #toast{top:16%}}
-#hud.award~#ban{top:7%}
-@media(orientation:landscape){#hud.award~#ban{top:auto;bottom:3%}}
+#hud.award~#ban,#hud.film~#ban{top:7%}
+@media(orientation:landscape){#hud.award~#ban,#hud.film~#ban{top:auto;bottom:3%}}
 
 /* small phone screens, and short ones while the browser shows its bars */
 @media(orientation:portrait) and (max-width:430px){#stick{left:12px;width:116px;height:116px}#mph{left:0;width:140px}}
@@ -214,3 +214,4 @@ html.app #mic{margin-top:env(safe-area-inset-top)}html.app body:has(#menu:not([h
 #bGear span{position:relative;z-index:2;pointer-events:none}#bGear i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#e0662f;transform:scaleX(var(--k,0));transform-origin:left}#bGear u{position:absolute;z-index:1;top:0;bottom:0;width:6px;margin-left:-3px;left:calc(var(--m,-1)*100%);background:#ffe21a}
 .crew small+small{color:var(--sun)}
 @media(orientation:landscape) and (max-height:520px){#ctx #bGear{min-height:56px;min-width:128px;font-size:18px}}
+.film #tl,.film #tr,.film #hints,.film #speed{display:none!important}

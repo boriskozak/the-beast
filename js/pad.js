@@ -32,7 +32,7 @@ const Pad = {
     const s = this.read(), A = this.api; if (!s) { if (this.on) this.use(false); return; } this.g = s.g; if (s.busy) { this.use(true); this.quiet = performance.now(); } if (!this.on) return;
     const hit = {}; for (const n of this.names) { const d = s.b[n] > .5; hit[n] = d && !this.was[n]; this.was[n] = d; }
     const dz = (x, y, z = .14) => { const l = Math.hypot(x, y); if (l < z) return [0, 0]; const k = Math.min(1, (l - z) / (.95 - z)) / l; return [x * k, y * k]; }, [lx, ly] = dz(s.a[0], s.a[1]), [rx, ry] = dz(s.a[2], s.a[3]), l = this.layer(), I = A.inp, G = A.G, held = n => s.b[n] > .5;
-    if (Shawn.pad(hit)) return;
+    if (Shawn.pad(hit) || G.R?.pad?.(hit)) return;
     if (l !== this.last) { A.release(); this.last = l; this.hintKey = ''; }
     if (l === 'menu' || l === 'deal' || l === 'title') {
       this.keep(); const d = held('up') || ly < -.55 ? 'up' : held('down') || ly > .55 ? 'down' : held('left') || lx < -.55 ? 'left' : held('right') || lx > .55 ? 'right' : ''; if (d !== this.dir) { this.dir = d; this.rep = .38; if (d) this.move(d); } else if (d && (this.rep -= dt) < 0) { this.rep = .12; this.move(d); }
