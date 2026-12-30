@@ -53,7 +53,7 @@ const Shawn = (() => {
   function aimCut() { const c = S.cut; c.at = c.w / 2 + 6 + Math.random() * (88 - c.w); const z = $('snZ').style; z.left = c.at - c.w / 2 + '%'; z.width = c.w + '%'; $('snN').textContent = '✂'.repeat(c.ok) + '·'.repeat(3 - c.ok); }
   function cut() {
     const c = S.cut; if (!c || c.hold > 0) return; clip(); c.hold = .75;
-    if (Math.abs(c.pos - c.at) < c.w / 2 + 1) { c.ok++; c.w -= 5; say(['Clean. Next one', 'Steady hands. One more', 'Beautiful work'][c.ok - 1]); tone(880, .1, .2, 'triangle', .2); } else { c.bad++; say(pick(['That was the curtain', 'That was a shoelace', 'Those were your own scrubs', 'The nurse has left the room'])); tone(150, .08, .3, 'sawtooth', .16, 900); }
+    if (Math.abs(c.pos - c.at) < c.w / 2 + 1) { c.ok++; c.w -= 5; say(['Clean. Next one', 'Steady hands. One more', 'Beautiful work'][c.ok - 1]); tone(880, .1, .2, 'triangle', .2); } else { c.bad++; say(fresh('snip', ['That was the curtain', 'That was a shoelace', 'Those were your own scrubs', 'The nurse has left the room'])); tone(150, .08, .3, 'sawtooth', .16, 900); }
     $('snZ').className = 'hit'; setTimeout(() => { $('snZ').className = ''; }, 200); $('snN').textContent = '✂'.repeat(c.ok) + '·'.repeat(3 - c.ok);
     if (c.ok > 2 || c.bad > 2) c.over = 1.1;
   }

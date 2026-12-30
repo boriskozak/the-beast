@@ -32,6 +32,7 @@ if(gRock>.003){ bool ax=abs(wn.x)>abs(wn.z); vec2 uv=ax?vWP.zy:vWP.xy; float S=$
   };
   mat.customProgramCacheKey = () => 'ground' + JSON.stringify(def.strata || '') + [def.noRock, def.rockAt, def.rockScale, def.ledge]; return mat;
 }
+const tuckM = new T3.Matrix4();
 class Region {
   constructor(def) {
     this.def = def; this.half = def.size / 2; this.n = def.n; this.cell = def.size / def.n; this.g = new T3.Group(); this.hash = new Map(); this.knock = []; this.tick = []; this.ramps = []; this.spots = def.spots; this.stops = def.stops || []; this.exits = []; this.pads = []; this.lod = []; this.traffic = [];
@@ -119,12 +120,18 @@ class Region {
   put(o, x, z, a = 0, dy = 0) { o.position.set(x, this.gh(x, z) + dy, z); o.rotation.y = a; this.g.add(o); return o; }
   // trees are collected, then drawn as instanced groups per 180 m tile
   tree(kind, x, z, s, color) { (this.T || (this.T = [])).push({ kind, x, z, s, c: new T3.Color(color), a: this.R() * TAU }); if (kind !== 'grass') this.add({ x, z, r: .32 * s }); }
+  // trees whose branches would reach into a parked van are tucked away while somebody is inside it, and put back afterwards
+  tuck(v) {
+    const m = tuckM; for (const [I, i, was] of this.tucked || []) { m.fromArray(was); I.setMatrixAt(i, m); I.instanceMatrix.needsUpdate = true; } this.tucked = null; if (!v) return;
+    const out = [], s = Math.sin(v.a), c = Math.cos(v.a); for (const l of this.lod) { const I = l.I; if (!I.userData.trees || Math.hypot(l.x - v.x, l.z - v.z) > l.r + 12) continue; I.userData.trees.forEach((t, i) => { const dx = t.x - v.x, dz = t.z - v.z; if (dx * dx + dz * dz > 400) return; const ex = Math.max(0, Math.abs(dx * c - dz * s) - 1.2), ez = Math.max(0, Math.abs(dx * s + dz * c) - 3.4); if (Math.hypot(ex, ez) > 3.4 * t.s) return; I.getMatrixAt(i, m); out.push([I, i, m.toArray()]); I.setMatrixAt(i, m.makeScale(0, 0, 0)); I.instanceMatrix.needsUpdate = true; }); }
+    if (out.length) this.tucked = out;
+  }
   flushTrees() {
     const by = {}; for (const t of this.T || []) { const k = t.kind + Math.floor(t.x / 180) + ',' + Math.floor(t.z / 180); (by[k] || (by[k] = [])).push(t); }
     const m = new T3.Matrix4(), q = new T3.Quaternion(), up = new T3.Vector3(0, 1, 0), p = new T3.Vector3(), s = new T3.Vector3();
     for (const k in by) { const L = by[k]; for (const part of treeParts(L[0].kind)) {
       const I = new T3.InstancedMesh(part.g, part.m, L.length); L.forEach((t, i) => { p.set(t.x, this.gh(t.x, t.z) - .15, t.z); q.setFromAxisAngle(up, t.a); s.set(t.s, t.s * (part.tall || 1), t.s); I.setMatrixAt(i, m.compose(p, q, s)); if (part.tinted) I.setColorAt(i, L[0].kind === 'grass' ? t.c : wc.copy(t.c).lerp(white, .85).multiplyScalar(.86 + hash2(i, 7) * .24)); });
-      I.castShadow = L[0].kind !== 'grass'; I.receiveShadow = L[0].kind === 'grass'; I.computeBoundingSphere(); this.g.add(I); const b = I.boundingSphere; this.lod.push({ I, hi: part.g, lo: part.lo, x: b.center.x, z: b.center.z, r: b.radius, far: L[0].kind === 'grass' ? 130 : part.cards ? 330 : L[0].kind === 'bare' ? 560 : part.tinted ? 900 : 240 }); } }
+      I.castShadow = L[0].kind !== 'grass'; I.receiveShadow = L[0].kind === 'grass'; I.userData.trees = L; I.computeBoundingSphere(); this.g.add(I); const b = I.boundingSphere; this.lod.push({ I, hi: part.g, lo: part.lo, x: b.center.x, z: b.center.z, r: b.radius, far: L[0].kind === 'grass' ? 130 : part.cards ? 330 : L[0].kind === 'bare' ? 560 : part.tinted ? 900 : 240 }); } }
   }
   forest(o) { // o: count, test(x,z) -> 0..1, pick(R) -> [kind, scale, colour]
     const R = this.R; for (let i = 0; i < o.count; i++) { const x = lerp(o.x0 ?? -this.half + 8, o.x1 ?? this.half - 8, R()), z = lerp(o.z0 ?? -this.half + 8, o.z1 ?? this.half - 8, R()); if (R() > o.test(x, z)) continue; if (this.onRoad(x, z) < (o.gap || 3)) continue; if (this.gh(x, z) < this.waterY + .5) continue; const p = o.pick(R, x, z); this.tree(p[0], x, z, p[1], p[2]); }

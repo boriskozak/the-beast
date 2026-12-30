@@ -3,6 +3,8 @@
 const T3 = THREE;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
+// a random one from a list that never repeats until every one of them has had its turn; `kind` keeps one list's history apart from another's
+const fresh = (kind, list) => { const used = fresh[' ' + kind] || (fresh[' ' + kind] = []); let L = list.filter(x => !used.includes(String(x))); if (!L.length) { const last = used.pop(); used.length = 0; L = list.filter(x => String(x) !== last); if (!L.length) L = list; } const x = L[Math.random() * L.length | 0]; used.push(String(x)); return x; };
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -231,6 +233,8 @@ const Sky = {
     this.hemi.color.lerpColors(a[5], b[5], t); this.hemi.groundColor.lerpColors(a[6], b[6], t); this.hemi.groundColor.lerp(new T3.Color('#b4bdcc').multiplyScalar(this.night > .5 ? .25 : 1), .55); this.hemi.color.lerp(new T3.Color('#a3bbdf'), .4 * (1 - this.night)); this.hemi.intensity = lerp(a[7], b[7], t) * lerp(.78, 1.1, this.night);
     { const w = Weather.k, st = smooth(.35, 1, w), grey = this.gy || (this.gy = new T3.Color()); grey.set('#aeb8c4').multiplyScalar(lerp(.06, .95, smooth(-.02, .5, Math.sin((h - 6) / 13.9 * Math.PI)))); u.top.value.lerp(grey, st * .72); u.hor.value.lerp(grey, st * .6); u.cov.value = lerp(.3, 1, smooth(.0, .8, w)); this.light.color.lerp(grey, st * .35); this.light.intensity *= lerp(1, .42, st); u.sun.value.multiplyScalar(lerp(1, .3, st)); this.hemi.intensity *= lerp(1, 1.22, st);
       const s = this.sunDir, lo = 1 - smooth(0, .45, s.y), f = .22 * (1 - this.night) * (.35 + lo), c = u.sun.value; Object.assign(AIR.dir, { x: s.x, y: s.y, z: s.z }); Object.assign(AIR.sun, { x: c.r * f, y: c.g * f, z: c.b * f }); const F = this.fogD; if (F) { this.scene.fog.near = F[0] * lerp(1, .25, st); this.scene.fog.far = F[1] * lerp(1.12, .42, st); } AIR.haze.x = lerp(.0007, .0042, st) + .0012 * lo * (1 - this.night); }
+    { const low = smooth(16, 18, h) * (1 - smooth(19.4, 20.4, h)), P = this.pale || (this.pale = [new T3.Color('#ffe9d2'), new T3.Color('#c4d2e6')]); // the sky keeps its sunset; what it shines on stays close to its own color, so snow reads as snow
+      this.light.color.lerp(P[0], .62 * low); this.hemi.color.lerp(P[1], .6 * low); this.hemi.intensity *= 1 + .5 * low; }
     this.scene.fog.color.copy(u.hor.value).lerp(u.top.value, .22);
     if (force || this.envHour === undefined || Math.abs(this.envHour - h) > .6) {
       this.envHour = h; this.envGround.material.color.copy(this.hemi.groundColor).multiplyScalar(.7);
