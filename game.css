@@ -134,3 +134,5 @@ button#obj{display:block;text-align:left;max-width:100%}#ev{display:none;margin-
 @media(orientation:landscape) and (max-height:520px) and (max-width:760px){body:not(.pad) #mph{right:auto;left:190px;bottom:66px}}
 @media(orientation:landscape) and (max-height:400px){body:not(.pad) #toast,body:not(.pad) .event #toast{top:72px}}
 .award #toast{display:none}
+@media(min-width:700px){.crew{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#hud.perched #stick{display:none}

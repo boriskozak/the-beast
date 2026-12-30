@@ -43,10 +43,10 @@ void pose(){ fP=position; fN=normal; float t=uT*act.z+act.x, md=act.y, L=limb.x,
  if(md<.5){ armX=.06*sin(t*.4)-.12; el=.5+.3*sin(act.x*7.); bob=.004*sin(t*.6); yaw=.18*sin(t*.23); hy=.4*sin(t*.31+act.x); }
  else if(md<1.5){ float v=fract(act.x*.37); armX=v<.4?-2.3-.4*sin(t+sd):-.9-.5*sin(t+sd*1.5); armZ=-.15; el=1.1+.5*sin(t*1.+sd); bob=-.05*beat; legX=.16*sin(t+sd*1.57); kn=.25*beat+.12; yaw=.3*sin(t*.5); lean=.06; hx=.18*sin(t*2.); }
  else if(md<2.5){ armX=-2.75-.2*sin(t*2.); armZ=-.25; el=.25; bob=.09*max(0.,sin(t*2.)); }
- else if(md<3.5){ armX=sd*S*.72+.12; armZ=-.5; el=1.45; legX=-sd*S*.58-.2; kn=max(0.,sin(t*1.+(sd>0.?3.14:0.)-1.1))*1.5+.15; bob=.05*abs(cos(t)); lean=.24; }
+ else if(md<3.5){ armX=sd*S*.4+.2; armZ=-.5; el=1.38-.14*sd*S; legX=-sd*S*.58-.2; kn=max(0.,sin(t*1.+(sd>0.?3.14:0.)-1.1))*1.5+.15; bob=.05*abs(cos(t)); lean=.24; }
  else if(md<4.5){ armX=L==2.&&sin(t*.12)>0.?-2.2:-.95+.08*sin(t*2.+sd); armZ=-.3; el=L==2.&&sin(t*.12)>0.?2.2:.75; bob=-.025*beat; hx=.22+.16*sin(t*2.); }
  else if(md<5.5){ lean=.75; legX=-1.15; kn=1.25; bob=-.22; armX=-.35; el=.35; hx=-.55; armZ=-.5; }
- else if(md>6.5){ armX=sd*S*.4; armZ=-.5; el=.38+.2*max(0.,-sd*S); legX=-sd*S*.4-.05; kn=max(0.,sin(t+(sd>0.?3.14:0.)-1.1))*.8+.09; bob=.02*abs(cos(t)); lean=.03; yaw=.05*S; }
+ else if(md>6.5){ armX=sd*S*.28; armZ=-.5; el=.3+.12*max(0.,-sd*S); legX=-sd*S*.4-.05; kn=max(0.,sin(t+(sd>0.?3.14:0.)-1.1))*.8+.09; bob=.02*abs(cos(t)); lean=.03; yaw=.05*S; }
  else { lean=1.45; bob=-.72; legX=.1; armX=-1.8; }
  float up=limb.y, lo=limb.z; if(L==1.||L==2.){ vec3 sh=vec3(sd*.175,1.41,0.), eb=vec3(sd*.337,1.18,0.); rx(fP,fN,eb,-el*lo); rz(fP,fN,sh,sd*armZ*up); rx(fP,fN,sh,armX*up); }
  else if(L==3.||L==4.){ rx(fP,fN,vec3(sd*.1,.49,0.),kn*lo); rx(fP,fN,vec3(sd*.095,.9,0.),legX*up); }

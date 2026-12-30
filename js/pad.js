@@ -39,7 +39,7 @@ const Pad = {
     } else if (l === 'jam') { if (hit.cross || hit.square || hit.r2 || hit.r1 || hit.l1 || hit.l2) A.jam(); if (hit.triangle) A.jamQuit(); }
     else if (l === 'cook') { I.wood = held('cross') || s.b.r2 > .2 ? 1 : 0; I.vent = held('square') || s.b.l2 > .2 ? 1 : 0; }
     else {
-      const foot = G.onFoot, inside = G.inside, c = G.cam; if (rx || ry) { c.yaw -= rx * Math.abs(rx) ** .5 * 2.7 * dt; c.pitch = clamp(c.pitch + ry * 1.7 * dt, inside ? -.75 : -.08, inside ? 1.15 : .95); c.hold = 1.2; } if (hit.options) return A.map(); if (hit.touch || hit.create) return A.who();
+      const foot = G.onFoot, inside = G.inside, c = G.cam; if (rx || ry) { c.yaw -= rx * Math.abs(rx) ** .5 * 2.7 * dt; c.pitch = clamp(c.pitch + ry * 1.7 * dt, inside ? -1.45 : -.6, inside ? 1.45 : 1.2); c.hold = 1.2; } if (hit.options) return A.map(); if (hit.touch || hit.create) return A.who();
       if (foot || inside) { I.x = lx; I.y = ly; I.gas = I.brake = I.boost = I.drift = 0; if (inside) { if (hit.cross) A.act(0); if (hit.square) A.act(1); } } else { I.x = Math.sign(lx) * Math.abs(lx) ** 1.35; I.y = 0; I.gas = s.b.r2 > .06 ? Math.min(1, s.b.r2 * 1.05) : 0; I.brake = s.b.l2 > .06 ? Math.min(1, s.b.l2 * 1.05) : 0; I.boost = held('cross') ? 1 : 0; I.drift = held('square') || held('r1') ? 1 : 0; const h = held('l3') || held('l1'); if (h !== !!this.horn) { this.horn = h; A.horn(h ? 1 : 0); } }
       if (hit.triangle) A.out(); if (hit.up) A.inside(); if (hit.down) A.cook(); if (hit.left) A.radio(); if (hit.right) A.lights(); if (hit.r3 || (foot && hit.r1)) A.view();
     }
