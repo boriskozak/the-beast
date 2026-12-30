@@ -14,7 +14,7 @@ const Gear = (() => {
   const L = {}, $ = id => document.getElementById(id), R1 = Math.random, api = () => Ev.api, G = () => Ev.api.G, told = {};
   let cur = null, model = null, owner = null, down = false, charge = 0, rid = null, tl = 0;
   const say = (s, d = 3.4) => api().toast(s, d);
-  const ready = () => { const g = G(); return g.mode === 'play' && g.onFoot && !g.inside && !g.cook && !g.jam && !g.ride && !Ev.solo && !Ev.show && !api().busy(); };
+  const ready = () => { const g = G(); return g.mode === 'play' && g.onFoot && !g.roof && !g.inside && !g.cook && !g.jam && !g.ride && !Ev.solo && !Ev.show && !api().busy(); };
   const hold = (p, x, y, z, rx = 0, ry = 0, rz = 0, ex = -1, ey = -.6, ez = -.2) => { reachTo(p.ikR, x, y, z, ex, ey, ez); if (model) { model.position.set(x, y, z); model.rotation.set(rx, ry, rz); } };
   const left = (p, x, y, z, ex = 1, ey = -.6, ez = -.2) => reachTo(p.ikL, x, y, z, ex, ey, ez);
   // a list that gives every entry a turn before any comes back

@@ -257,5 +257,6 @@ Object.assign(REGIONS, {
   montclair: { make: montclair, name: 'Montclair', state: "Boris's block party", spawn: [84, 0, -Math.PI / 2], hour: 19.7, fog: [80, 900] },
   linc: { make: linc, name: 'Eagles game', state: 'Philadelphia, Commanders at Eagles', spawn: [58, 110, 3.5], hour: 18.6, fog: [120, 1300] },
   princeton: { late: 'js/princeton.js', name: 'Princeton', state: 'New Jersey', spawn: [-120, -247.5, Math.PI / 2], hour: 16.3, fog: [100, 1100] },
-  venice: { late: 'js/venice.js', name: 'Venice', state: 'Italy', boat: 1, spawn: [-228, 21, 2.2], hour: 17.6, fog: [160, 900] }/*+places*/
+  venice: { late: 'js/venice.js', name: 'Venice', state: 'Italy', boat: 1, spawn: [-228, 21, 2.2], hour: 17.6, fog: [160, 900] },
+  rockville: { late: 'js/rockville.js', name: 'Rockville', state: 'Maryland', spawn: [-150, -250, Math.PI / 2], hour: 7.4, fog: [150, 1000] }/*+places*/
 });
