@@ -152,6 +152,7 @@
   var isPlain = /* @__PURE__ */ new WeakSet();
   var seen = /* @__PURE__ */ new WeakSet();
   var shown = /* @__PURE__ */ new WeakMap();
+  Q.pace = () => [Math.round(lost), slow, Math.round(still), Math.round(now() - touch), Math.round(rest())];
   Q.setup = (rend) => {
     R = rend;
     rend.lighting = new OneLoopLighting();
@@ -297,6 +298,20 @@
   var got = 0;
   var last = 0;
   var stall = 0;
+  var still = 0;
+  var lost = 0;
+  var shot = 0;
+  var madeAt = 0;
+  var touch = -1e9;
+  for (const k of ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "keydown"]) addEventListener(k, () => {
+    touch = now();
+  }, { capture: true, passive: true });
+  var rest = () => {
+    const S2 = Math.min(still, 1200);
+    if (lost < 300) return 300;
+    if (now() - touch > 4e3 && Math.abs(G.van?.f || 0) < 4) return Math.max(700, S2 * 2.5);
+    return Math.min(9e3, Math.max(2500, S2 * 10));
+  };
   function reveal(scene, cam) {
     wave = null;
     const wait = [], hid = [], out = [], swap = [];
@@ -329,8 +344,8 @@
     Q.need = need;
     Q.needKinds = nm.size;
     Q.next = wait[0].__r;
-    const n = Q.ms.length, avg = n ? Q.ms.slice(-8).reduce((a2, b2) => a2 + b2, 0) / Math.min(8, n) : 200, most = avg < 120 ? 10 : avg < 400 ? 5 : 2, easy = G.mode === "title" || Q.hold > 0, creep = Math.abs(G.van?.f || 0) < 4;
-    let room = easy ? Math.min(Math.ceil((most - Q.open) / 1.5), Math.max(1, Math.round(220 / cost))) : !Q.open && now() - last > (stall < 3 ? 300 : creep ? 700 : 5e3) ? 1 : 0, same = easy ? 80 : 12;
+    const n = Q.ms.length, avg = n ? Q.ms.slice(-8).reduce((a2, b2) => a2 + b2, 0) / Math.min(8, n) : 200, most = avg < 120 ? 10 : avg < 400 ? 5 : 2, slowdev = lost > 800, easy = Q.hold > 0 || G.mode === "title" && !(Q.ready && slowdev);
+    let room = easy ? Math.min(Math.ceil((most - Q.open) / 1.5), Math.max(1, Math.round(220 / cost))) : !Q.open && !Q.flight.size && now() - last > (G.mode === "title" ? Math.max(200, still * 0.7) : rest()) ? 1 : 0, same = easy ? 80 : 12;
     fresh = 0;
     const twins = [];
     let sent = 0, sentNeed = 0, sentLow = 9999, sentFresh = 0;
@@ -493,6 +508,15 @@
         if (busy && t > 160) {
           G.mode === "play" ? stall++ : slow++;
         }
+        const gap = now() - (shot || t0), made = Q.ms.length - madeAt;
+        shot = now();
+        if ((made || busy) && gap > 160 && gap < 4e3) {
+          const one = gap / Math.max(1, made);
+          lost += gap;
+          still = still ? still * 0.6 + one * 0.4 : one;
+          if (Q.ready) last = now();
+        }
+        madeAt = Q.ms.length;
       });
       let low = Q.need ? Q.next : 9999;
       for (const w of Q.flight) low = Math.min(low, w.low);
