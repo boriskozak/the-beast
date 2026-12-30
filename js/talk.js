@@ -15,15 +15,13 @@ const Talk = (() => {
       any: ['Play as me in here. I have deals to close.', 'So the toilet is in the shower, and we are all fine with that.', 'This is bigger than my first place.', '{P}, you drive like a month-to-month tenant.', 'Do not say bathroom. Say private wellness suite with running water.', 'I would lease the Argo tomorrow. Class A yacht. Incredible water views.', 'Cartagena. My bachelor party. That is the whole story. Eyes on the road.', 'We do not talk about Cartagena. We just smile about it.', 'Long time since Cartagena. Same guys. That is the part I like.', 'Every party I go to, I check the door for The German.'],
       story: [
         ['See that building? Forty thousand square feet, and nobody loves it like I could.', 'I called about the building. They say it is not for lease. Everything is for lease.', 'I sent them terms. They sent back a thumbs-up. That is basically a signature.', 'They want ten years. I want five with options. We are practically married.', 'I put my FOR LEASE sign up already. It is not a commitment. It is a conversation.', 'We closed! Turns out it is a barn. Great bones. No windows. One tenant, and he is a goat.', 'On to the next one. I have a guy with a lighthouse. Great height. Terrible parking.'],
-        ['In DC they call me the big dawg of commercial real estate. I asked them to, but they do it.', 'Beast is about ninety square feet. At downtown rates you are all behind on rent.', 'I am putting a FOR LEASE sign on the bottom bunk. Lake views, sometimes.', 'Triple net, my friend. You cover the taxes, the insurance and the brisket.', 'I walked by a mailbox today and thought: retail, ground floor, corner lot.', 'Big dawg update: somebody barked back.']
+        ['Beast is about ninety square feet. At downtown rates you are all behind on rent.', 'I am putting a FOR LEASE sign on the bottom bunk. Lake views, sometimes.', 'Triple net, my friend. You cover the taxes, the insurance and the brisket.', 'I walked by a mailbox today and thought: retail, ground floor, corner lot.']
       ],
       won: 'Winner! Rents just went up in this van.', lost: 'We did not lose. We are repositioning the asset.' },
     jonny: {
-      any: ['How fast does it go with the range on?', 'I could live in here.', 'Find me a ramp.', '{P}, that last turn was a nine iron at best.', 'At the 80s party everyone asked who did my hair. Nobody did my hair. This is my hair.', 'Is it a cart path if I am going fast enough?', 'Anyone see The German?', 'I miss you guys when I am staying at home. Do not make it weird.', 'The Argo was the only boat I have ever seen with a dress code of glow stick.'],
-      story: [
-        ['I am a stay-at-home dad. I stay at home. Home is near a golf course.', 'Shot a seventy-two yesterday. While staying at home.', 'Practice? When would I practice? I am at home all day. From tee time to about three.', 'I put a green in the living room. So now golf is housework.', 'You all have jobs. That is why you are in the bunker.', 'I will give you two strokes a side. And a juice box.', 'Loser buys lunch. I have not bought lunch since I started staying at home.', 'I got a hole in one on laundry day. The laundry is still out there.']
-      ],
-      won: 'First place. I did that while staying at home.', lost: 'Mulligan. Everybody gets one mulligan.' },
+      any: ['How fast does it go with the range on?', 'I could live in here.', 'Find me a ramp.', '{P}, that last turn was a nine iron at best.', 'At the 80s party everyone asked who did my hair. Nobody did my hair. This is my hair.', 'Is it a cart path if I am going fast enough?', 'Anyone see The German?', 'I brought clubs. No clothes. Just clubs.', 'If that is a frozen pond, I am hitting one across it.', 'The Argo was the only boat I have ever seen with a dress code of glow stick.'],
+      story: [],
+      won: 'Straight down the middle. I am holding the finish.', lost: 'Mulligan. Everybody gets one mulligan.' },
     mike: {
       any: ['Next stop, wherever has the best view.', 'Best seat in the house, and it swivels.', 'I call the front next time.', '{P}, every pothole comes off the trade-in.', 'I could put you in this van today. What do I have to do?', 'That is not a dent. That is character, and character costs extra.', 'One owner. Highway miles. Never mind the smell.', 'I would buy the Argo used. One captain, light glow stick damage.', 'My hair at the 80s party needed its own cabin.', 'Best crew I know. I would not trade any of you in. Well. Make me an offer.'],
       story: [
@@ -70,7 +68,7 @@ const Talk = (() => {
     ['mike', 'Everybody gets five percent. That is the pitch.', 'boris', 'Five percent of what?', 'See, that is a buying question.'],
     ['mike', 'Is The German from Germany?', 'sam', 'Colombia.', 'And nobody asked?'],
     ['mike', 'I would trade you straight up for this van.', 'colin', 'For what?', 'I will tell you after you say yes.'],
-    ['jonny', 'I beat all of you by eleven strokes.', 'sam', 'You said you were staying at home.', 'I was. It was a home game.'],
+    ['jonny', 'Can we stop? I saw a driving range.', 'sam', 'It is eleven degrees out.', 'So it will not be crowded.'],
     ['jonny', 'Find me a ramp.', 'mike', 'That comes off the trade-in.'],
     ['jonny', 'Anyone see The German?', 'boris', 'I have forty agents on it.', 'He will hear them coming.'],
     ['jonny', 'Boris, can your robots caddie?', 'boris', 'They can. They would rather discuss it.'],
