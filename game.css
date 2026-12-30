@@ -112,3 +112,14 @@ body:has(#menu:not([hidden])) #hud>*:not(#hints){visibility:hidden}.pad:has(#men
 @media(min-width:700px) and (min-height:700px) and (orientation:portrait){#ban b,#ban h2{font-size:clamp(40px,7vw,72px)}}
 @media(orientation:portrait) and (max-width:699px){.pad #hints{font-size:16px;gap:7px 12px;max-width:56%}.pad #mph{bottom:112px;font-size:18px}.pad #mph b{font-size:40px}.pad #obj,.pad #obj b{font-size:18px}.pad #tl{max-width:60vw}.pad #mini,.pad #fbar{width:150px}.pad #cash{font-size:28px}.pad:has(#menu:not([hidden])) #hints{max-width:none;flex-wrap:nowrap}.pad #toast{font-size:23px}}
 @media(orientation:landscape) and (max-height:520px){.pad #mini,.pad #fbar{width:150px}}
+
+/* races and challenges */
+button#obj{display:block;text-align:left;max-width:100%}#ev{display:none;margin-top:8px;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7);font-size:17px;line-height:1.15}.event #ev{display:block}.event #obj,.event #ctx{display:none!important}
+#ev span{display:block}#evBig{display:block;font:400 38px/1 "Bowlby One",Impact,sans-serif;color:#fff;-webkit-text-stroke:6px #14100a;paint-order:stroke fill}#evBig small{font-size:17px}#evName{color:var(--sun);font-weight:700;margin-top:4px}#evBar{display:block;width:150px;height:7px;border-radius:4px;background:rgba(0,0,0,.55);margin:6px 0 8px;overflow:hidden}#evBar u{display:block;height:100%;width:0;background:#b56bff}
+#tr #evQuit{display:none;width:auto;height:40px;padding:0 17px;border-radius:10px;background:var(--glass);border:1.5px solid rgba(255,255,255,.4);font-size:16px;font-weight:700}
+.opt.big{background:#7a4a12;border:2px solid var(--sun)}.opt:disabled{opacity:.5;cursor:default}
+.res{list-style:none;margin:0 0 14px;padding:0;max-width:520px;counter-reset:r}.res li{counter-increment:r;display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-radius:10px;font-size:20px;background:#23272f;margin-bottom:5px}.res li b::before{content:counter(r) ". "}.res .me{background:#7a4a12}.pay{font-size:24px;color:#8fe07c;margin:0 0 12px}.pay span{color:#fff;font-size:19px;margin-left:8px}
+.event #tr #evQuit{display:block}.event #tr .row.small #bRadio,.pad #tr #evQuit,.award #tl,.award #tr .row{display:none!important}.event #toast{top:31%}.pad #ev{order:-1;margin:0 0 10px;font-size:clamp(18px,3.4vh,27px)}.pad #evBig{font-size:clamp(38px,7.5vh,62px)}.pad #evBar{width:clamp(180px,24vw,300px)}
+@media(orientation:landscape) and (max-height:520px){#ev{font-size:15px;margin-top:5px}#evBig{font-size:28px}#evBar{margin:4px 0 5px;width:134px}#tr #evQuit{position:absolute;right:112px;top:0}.event #toast{top:16%}}
+#hud.award~#ban{top:7%}
+@media(orientation:landscape){#hud.award~#ban{top:auto;bottom:3%}}
