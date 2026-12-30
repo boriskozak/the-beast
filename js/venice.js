@@ -64,7 +64,7 @@ class Canals extends Region {
 
 function city() {
   return new Canals({
-    size: 640, n: 160, seed: 77, name: 'Venice', summer: 1, boat: 1, waterY: WY, waterCol: '#1f5a55', noRock: 1, noBerm: 1, people: 0, spots: [{ id: 'square', name: 'The square', x: 26, z: 156 }, { id: 'grand', name: 'The big bridge', x: 30, z: 22 }, { id: 'north', name: 'The narrow canal', x: -20, z: -190 }],
+    size: 640, n: 160, seed: 77, name: 'Venice', summer: 1, boat: 1, waterY: WY, foam: .3, chop: .42, clear: .16, shore: (R, x, z) => -R.edge(x, z), waterCol: '#1f5a55', noRock: 1, noBerm: 1, people: 0, spots: [{ id: 'square', name: 'The square', x: 26, z: 156 }, { id: 'grand', name: 'The big bridge', x: 30, z: 22 }, { id: 'north', name: 'The narrow canal', x: -20, z: -190 }],
     natural: () => QY,
     roads: [{ pts: [[-300, 52], [-250, 40], [-170, -40], [-80, -70], [0, -20], [60, 60], [150, 80], [230, 10], [300, -14]], w: 26 }, { pts: [[-120, -62], [-134, 30], [-110, 122], [-30, 170], [60, 160], [104, 118], [112, 76]], w: 14 }, { pts: [[-185, -28], [-178, -110], [-120, -180], [-20, -190], [80, -170], [150, -110], [186, -20], [196, 46]], w: 13 }, { pts: [[0, -20], [12, -100], [-20, -190]], w: 10 }, { pts: [[-30, 170], [-40, 300]], w: 12 }].map(r => ({ ...r, smooth: 1 })),
     color(c, x, z, y, ny, d) { if (y < 0) return setC(c, '#1f4a45'); const n = fbm(x * .06, z * .06, 3); setC(c, '#cfc6b8'); mixC(c, '#a89f92', smooth(.4, .7, n) * .7); mixC(c, '#e2d9ca', smooth(.36, .2, n) * .6); mixC(c, '#8f887c', smooth(3, .4, d) * .3); },

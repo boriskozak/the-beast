@@ -99,12 +99,6 @@ function makeTextures() {
     return { map, em };
   };
   TEX.facades = [facade('#8c4632', '#d8c6a6', 'arch', 3), facade('#a86a4a', '#5a2f22', 'sq', 5), facade('#c9b99a', '#efe6d2', 'arch', 8), facade('#6b2f27', '#cfcac0', 'sq', 13), facade('#59636e', '#8d99a3', 'tower', 21), facade('#7a5542', '#2f3b38', 'arch', 34)];
-  TEX.water = canvasTex(256, 256, (g, w, h) => {
-    const H = new Float32Array(w * h); for (let k = 0; k < 26; k++) { const a = R() * TAU, f = 2 + (R() * 8 | 0), kx = Math.round(Math.cos(a) * f), ky = Math.round(Math.sin(a) * f), p = R() * TAU, am = 1 / (1 + f * .4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) H[y * w + x] += am * Math.sin((x * kx + y * ky) / w * TAU + p); }
-    const im = g.createImageData(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, dx = H[y * w + (x + 1) % w] - H[i], dy = H[((y + 1) % h) * w + x] - H[i]; im.data[i * 4] = 128 + dx * 190; im.data[i * 4 + 1] = 128 + dy * 190; im.data[i * 4 + 2] = 255; im.data[i * 4 + 3] = 255; }
-    g.putImageData(im, 0, 0);
-  }, { repeat: true, color: false });
   TEX.cloud = canvasTex(512, 512, (g, w, h) => {
     const im = g.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -174,11 +168,12 @@ const SKY_KEYS = [ // hour, zenith, horizon, sun colour, sun power, ambient sky,
   [0, '#050a1c', '#101a33', '#8fa9e4', 1.0, '#4a619c', '#232a3c', 2.5],
   [5, '#0b1434', '#2a3355', '#8fa9e4', .9, '#4a619c', '#232a3c', 2.2],
   [6.6, '#3a5a96', '#f0a070', '#ffb070', 1.7, '#8a93b8', '#4b3a33', .95],
-  [8.5, '#3b78c4', '#c3d8e6', '#ffe6c4', 2.9, '#a9c4e6', '#6b5f4c', 1.15],
-  [13, '#2f74c8', '#bcd8ec', '#fff4e0', 3.3, '#b4cdec', '#746852', 1.2],
-  [16.2, '#3a72b8', '#e6d3b4', '#ffd9a0', 3.1, '#abc0dc', '#75614a', 1.1],
-  [18.2, '#3f62a4', '#f7b77c', '#ff9a4a', 2.7, '#9a93b4', '#6a4a38', 1.0],
-  [19.4, '#26305f', '#b9776f', '#ff8a5c', .9, '#7f86b4', '#4a4a58', 2.0],
+  [8.5, '#2e6ec2', '#bcd6e8', '#ffe6c4', 2.9, '#a9c4e6', '#6b5f4c', 1.15],
+  [13, '#1f66c6', '#a6cdec', '#fff1da', 3.4, '#b4cdec', '#746852', 1.2],
+  [16.2, '#2f6aba', '#ecd2a6', '#ffd394', 3.1, '#abc0dc', '#75614a', 1.1],
+  [18.1, '#3a5ca4', '#fbac70', '#ff9440', 2.7, '#9a93b4', '#6a4a38', 1.0],
+  [18.9, '#36407f', '#ee8468', '#ff7038', 1.9, '#9088b8', '#5a4a4c', 1.4],
+  [19.6, '#232a62', '#a0607c', '#ff7a5a', .9, '#7f86b4', '#4a4a58', 2.0],
   [20.6, '#0d1436', '#3a3566', '#8fa9e4', .8, '#4d5c96', '#282d40', 2.3],
   [24, '#050a1c', '#101a33', '#8fa9e4', 1.0, '#4a619c', '#232a3c', 2.5]
 ].map(k => [k[0], ...k.slice(1).map(v => typeof v === 'string' ? new T3.Color(v) : v)]);
@@ -223,7 +218,7 @@ const Sky = {
     let i = 0; while (i < SKY_KEYS.length - 2 && SKY_KEYS[i + 1][0] <= h) i++;
     const a = SKY_KEYS[i], b = SKY_KEYS[i + 1], t = clamp((h - a[0]) / (b[0] - a[0]), 0, 1), u = this.u;
     u.top.value.lerpColors(a[1], b[1], t); u.hor.value.lerpColors(a[2], b[2], t); u.sun.value.lerpColors(a[3], b[3], t);
-    { const g = new T3.Color('#c9d3df').multiplyScalar(.12 + .88 * smooth(-.05, .5, Math.sin((h - 6) / 13.9 * Math.PI))); const gold = smooth(15, 16.6, h) * smooth(20.2, 19, h); u.top.value.lerp(g, .4 - gold * .22); u.hor.value.lerp(g, .3 - gold * .22); }
+    { const g = new T3.Color('#c9d3df').multiplyScalar(.12 + .88 * smooth(-.05, .5, Math.sin((h - 6) / 13.9 * Math.PI))); const gold = smooth(15, 16.6, h) * smooth(20.2, 19, h); u.top.value.lerp(g, .17 - gold * .13); u.hor.value.lerp(g, .16 - gold * .14); }
     u.sun.value.lerp(new T3.Color('#f3f6ff'), .5 * (1 - smooth(14.6, 16.6, h))); this.night = Math.max(smooth(19.1, 20.6, h), 1 - smooth(5.2, 6.6, h)); u.night.value = this.night; this.glint.value = lerp(1.1, .25, this.night);
     const day = h > 6 && h < 19.9; const p = day ? (h - 6) / 13.9 : ((h + 4.1) % 24) / 10.1;
     const el = Math.sin(p * Math.PI) * (day ? 1.02 : .8) + .06, az = lerp(-1.9, 1.9, p) + .5;
@@ -231,7 +226,7 @@ const Sky = {
     u.dir.value.copy(this.sunDir);
     this.light.color.copy(u.sun.value); this.light.intensity = lerp(a[4], b[4], t) * 1.12;
     this.hemi.color.lerpColors(a[5], b[5], t); this.hemi.groundColor.lerpColors(a[6], b[6], t); this.hemi.groundColor.lerp(new T3.Color('#b4bdcc').multiplyScalar(this.night > .5 ? .25 : 1), .55); this.hemi.color.lerp(new T3.Color('#a3bbdf'), .4 * (1 - this.night)); this.hemi.intensity = lerp(a[7], b[7], t) * lerp(.78, 1.1, this.night);
-    { const w = Weather.k, st = smooth(.35, 1, w), grey = this.gy || (this.gy = new T3.Color()); grey.set('#aeb8c4').multiplyScalar(lerp(.06, .95, smooth(-.02, .5, Math.sin((h - 6) / 13.9 * Math.PI)))); u.top.value.lerp(grey, st * .72); u.hor.value.lerp(grey, st * .6); u.cov.value = lerp(.3, 1, smooth(.0, .8, w)); this.light.color.lerp(grey, st * .35); this.light.intensity *= lerp(1, .42, st); u.sun.value.multiplyScalar(lerp(1, .3, st)); this.hemi.intensity *= lerp(1, 1.22, st);
+    { const w = Math.max(Weather.k, typeof Rain === 'object' ? Rain.sky : 0), st = smooth(.35, 1, w), grey = this.gy || (this.gy = new T3.Color()); grey.set('#aeb8c4').multiplyScalar((typeof Rain === 'object' ? 1 - .42 * Rain.sky : 1) * lerp(.06, .95, smooth(-.02, .5, Math.sin((h - 6) / 13.9 * Math.PI)))); u.top.value.lerp(grey, st * .72); u.hor.value.lerp(grey, st * .6); u.cov.value = lerp(.3, 1, smooth(.0, .8, w)); this.light.color.lerp(grey, st * .35); this.light.intensity *= lerp(1, .42, st); u.sun.value.multiplyScalar(lerp(1, .3, st)); this.hemi.intensity *= lerp(1, 1.22, st);
       const s = this.sunDir, lo = 1 - smooth(0, .45, s.y), f = .22 * (1 - this.night) * (.35 + lo), c = u.sun.value; Object.assign(AIR.dir, { x: s.x, y: s.y, z: s.z }); Object.assign(AIR.sun, { x: c.r * f, y: c.g * f, z: c.b * f }); const F = this.fogD; if (F) { this.scene.fog.near = F[0] * lerp(1, .25, st); this.scene.fog.far = F[1] * lerp(1.12, .42, st); } AIR.haze.x = lerp(.0007, .0042, st) + .0012 * lo * (1 - this.night); }
     { const low = smooth(16, 18, h) * (1 - smooth(19.4, 20.4, h)), P = this.pale || (this.pale = [new T3.Color('#ffe9d2'), new T3.Color('#c4d2e6')]); // the sky keeps its sunset; what it shines on stays close to its own color, so snow reads as snow
       this.light.color.lerp(P[0], .62 * low); this.hemi.color.lerp(P[1], .6 * low); this.hemi.intensity *= 1 + .5 * low; }

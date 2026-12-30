@@ -102,8 +102,7 @@ class Region {
   }
   water() {
     if (this.def.frozen) { const s = this.def.size, t = TEX.grain.clone(); t.needsUpdate = true; t.repeat.set(s / 34, s / 34); const m = new T3.Mesh(new T3.PlaneGeometry(s, s).rotateX(-Math.PI / 2), iceMat()); m.position.y = this.waterY; m.receiveShadow = true; this.g.add(m); return; }
-    const n = TEX.water.clone(); n.needsUpdate = true; const s = this.def.size + 1600; n.repeat.set(s / 14, s / 14);
-    const m = new T3.Mesh(new T3.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new T3.MeshStandardMaterial({ color: this.def.waterCol || '#1c4152', roughness: .12, metalness: .25, normalMap: n, normalScale: new T3.Vector2(.35, .35), envMapIntensity: 1.1, transparent: true, opacity: .93 })); m.position.y = this.waterY; this.g.add(m); m.receiveShadow = true; this.tick.push((dt, t) => { n.offset.set(t * .008, t * .013); });
+    Water.make(this);
   }
   cull(p) { const lite = G.lite ? .62 : 1; for (const l of this.lod) { const d = Math.hypot(l.x - p.x, l.z - p.z) - l.r; l.I.visible = d < l.far * lite; if (l.lo) l.I.geometry = d > (lite < 1 ? 12 : 45) ? l.lo : l.hi; } }
   // colliders
@@ -147,7 +146,7 @@ class Region {
   }
   makeTraffic() {
     const cols = ['#7d1d18', '#d9dad8', '#16294a', '#1f2224', '#7d8a94', '#5c6166', '#2c4a38', '#0c0d10', '#b9bdc0'], R = this.R;
-    for (const t of this.def.traffic || []) for (let i = 0; i < t.n; i++) { const r = this.roads[t.road], c = makeCar(cols[(R() * cols.length) | 0], R() < .62); this.g.add(c.g); this.traffic.push({ c, S: r.S, closed: !!r.closed, u: r.S.length * (i + .5) / t.n, d: t.oneway ? 1 : (i % 2 ? 1 : -1), lane: t.lane ?? r.hw * .5, v: 0, top: (t.v || 11) * (.85 + R() * .3), x: 0, z: 0, a: 0, stun: 0, px: 0, pz: 0, sp: 0 }); }
+    for (const t of this.def.traffic || []) for (let i = 0; i < t.n; i++) { const r = this.roads[t.road], c = makeCar(cols[(R() * cols.length) | 0], R() < .62); this.g.add(c.g); this.traffic.push({ c, S: r.S, closed: !!r.closed, u: r.S.length * (i + .5) / t.n, d: t.oneway ? 1 : (i % 2 ? 1 : -1), lane: t.lane ?? r.hw * .5, hw: r.hw, oneway: !!t.oneway, v: 0, top: (t.v || 11) * (.85 + R() * .3), x: 0, z: 0, a: 0, stun: 0, px: 0, pz: 0, sp: 0 }); }
   }
 }
 const roadMats = {}, roadMat = (tex, off = -2) => { const key = tex + off; if (roadMats[key]) return roadMats[key]; const m = new T3.MeshStandardMaterial({ map: TEX[tex], normalMap: tex === 'cobble' ? TEX.cobble_n : TEX.road_n, normalScale: new T3.Vector2(.8, .8), roughness: .78, envMapIntensity: .8, polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: -2 }); if (tex !== 'cobble') wetRoad(m); return roadMats[key] = m; };
@@ -297,7 +296,7 @@ function louisville() {
   const ST = [['10th', -470], ['8th', -330], ['6th', -190], ['2nd', -40], ['1st', 80], ['Jackson', 250], ['Clay', 400]], AV = [['Main St', 0], ['Market St', 95], ['Jefferson St', 190]];
   const stops = [['Peerless', -452, -1], ['Michters', -312, 1], ['Evan Williams', -150, 1], ['Old Forester', 28, 1], ["Angel's Envy", 290, 1], ['Rabbit Hole', 420, 191]];
   return new Region({
-    size: 1200, n: 150, seed: 23, waterY: -5, waterCol: '#4a4a3c', name: 'Louisville', walks: [[0, 9.6], [0, -9.6], [1, 9.6], [1, -9.6], [2, 9.6], [2, -9.6]], people: 34, traffic: [{ road: 0, n: 6, v: 10 }, { road: 1, n: 5, v: 10 }, { road: 2, n: 4, v: 10 }, { road: 5, n: 2, v: 9 }, { road: 8, n: 2, v: 9 }],
+    size: 1200, n: 150, seed: 23, waterY: -5, waterCol: '#4a4a3c', clear: .06, foam: .15, chop: .4, name: 'Louisville', walks: [[0, 9.6], [0, -9.6], [1, 9.6], [1, -9.6], [2, 9.6], [2, -9.6]], people: 34, traffic: [{ road: 0, n: 6, v: 10 }, { road: 1, n: 5, v: 10 }, { road: 2, n: 4, v: 10 }, { road: 5, n: 2, v: 9 }, { road: 8, n: 2, v: 9 }],
     spots: [{ id: 'row', name: 'Whiskey Row', x: -40, z: 0 }, { id: 'bat', name: 'The big bat', x: -300, z: 13 }, { id: 'river', name: 'Waterfront', x: 20, z: -100 }],
     stops: stops.map(([n, x, k]) => ({ name: n === 'Michters' ? "Michter's" : n, x, z: k > 100 ? 190 : 0 })),
     natural(x, z) { let y = 0; y = lerp(y, -9, smooth(-120, -160, z)); if (z < -480) y = lerp(-9, 3, smooth(-480, -520, z)); const e = Math.max(Math.abs(x), z); return y + (z > -130 ? smooth(530, 600, e) * 9 : 0) + (z > 260 ? fbm(x * .02, z * .02, 3) * 3 * smooth(260, 320, z) : 0); },
