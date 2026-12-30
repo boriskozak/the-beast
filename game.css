@@ -215,3 +215,4 @@ html.app #mic{margin-top:env(safe-area-inset-top)}html.app body:has(#menu:not([h
 .crew small+small{color:var(--sun)}
 @media(orientation:landscape) and (max-height:520px){#ctx #bGear{min-height:56px;min-width:128px;font-size:18px}}
 .film #tl,.film #tr,.film #hints,.film #speed{display:none!important}
+#sndOff{position:fixed;left:50%;top:27%;transform:translateX(-50%);z-index:6;min-height:48px;padding:8px 20px;border-radius:14px;background:#7a4a12;border:2px solid var(--sun);color:#fff;font:inherit;font-size:19px;font-weight:700}#sndOff[hidden]{display:none}

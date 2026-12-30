@@ -3,7 +3,7 @@
 const Snd = {
   ctx: null, station: 0, names: ['Hickory FM', 'Boulder Bass', 'Smokehouse Blues', 'Radio off'], muted: false,
   start() {
-    if (this.ctx) { this.ctx.resume?.(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.session(); if (this.ctx) { this.wake(true); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!this.watcher) this.watcher = setInterval(() => this.watch(), 400); this.moved = this.now();
     try {
       const c = this.ctx = new AC(); c.resume?.(); this.out = c.createGain(); this.out.gain.value = .8; const comp = c.createDynamicsCompressor(); this.out.connect(comp); comp.connect(c.destination);
       const nb = this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -14,6 +14,19 @@ const Snd = {
       this.mg = gain(.34); this.mf = filt('lowpass', 7000, .5, this.mg); this.next = c.currentTime + .1; this.stepN = 0; this.pg = gain(0); this.pf = filt('lowpass', 9000, .6, this.pg); this.pn = this.next; this.ps = 0; this.cg = gain(0); this.cf = filt('bandpass', 700, .35, this.cg); loop().connect(this.cf); const lf = c.createOscillator(), lg = c.createGain(); lf.frequency.value = .23; lg.gain.value = 160; lf.connect(lg); lg.connect(this.cf.frequency); lf.start();
       this.hg = gain(0); for (const f of [311, 392]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const lp = filt('lowpass', 1500, 1, this.hg); o.connect(lp); o.start(); }
     } catch (e) { this.ctx = null; }
+  },
+  // An iPhone treats page sound like a ringtone: the silent switch mutes it, unless the page says that it plays music. With the radio off it says it does not, so the player's own music can go on.
+  mic: false, session() { try { const s = navigator.audioSession, t = this.mic ? 'play-and-record' : this.station === 3 ? 'ambient' : 'playback'; if (s && s.type !== t) s.type = t; } catch (e) { } },
+  // Calls, the share sheet and other apps can stop the sound, and it does not always come back by itself: ask again on every tap, and if its clock still stands still start over with a new one.
+  moved: 0, clock: -1, asked: 0, redone: 0, now: () => performance.now(),
+  watch() {
+    const c = this.ctx, t = this.now(); if (!c || document.hidden) { this.moved = t; return; } if (c.currentTime !== this.clock) { this.clock = c.currentTime; this.moved = t; this.asked = 0; } else if (t - this.moved > 1200 && !(t - this.tried < 1500)) { this.tried = t; this.resume(); }
+    const off = G.mode === 'play' && t - this.moved > 2200 && document.getElementById('menu').hidden && this.redone < 4; if (off !== !!this.note1) { this.note1 = off; let b = document.getElementById('sndOff'); if (!b) { b = document.createElement('button'); b.id = 'sndOff'; b.textContent = 'No sound? Tap here'; document.body.append(b); } b.hidden = !off; }
+  },
+  resume() { try { const p = this.ctx.resume?.(); p && p.catch && p.catch(() => { }); } catch (e) { } },
+  wake(tap) {
+    const c = this.ctx, t = this.now(); if (!c || document.hidden) return; if (tap) this.session(); const still = t - this.moved > 1000; if (c.state === 'running' && !still) return;
+    if (tap && still && this.asked && t - this.asked > 700) { this.ctx = null; this.fg = null; this.roarT = 0; this.clock = -1; this.asked = 0; this.redone++; try { c.close(); } catch (e) { } this.start(); this.fresh?.(); return; } this.resume(); if (tap && !this.asked) this.asked = t;
   },
   set(p, v, k = .06) { if (this.ctx && p) p.setTargetAtTime(v, this.ctx.currentTime, k); },
   engine(on, spd, thr, slip, boost, sizzle) {
@@ -41,7 +54,7 @@ const Snd = {
   beat16() { return this.ctx && this.f0 !== undefined ? (this.ctx.currentTime - this.f0) / (60 / this.BPM / 4) : null; },
   restart(lead) { this.fs = 0; if (this.ctx) this.fn = this.f0 = this.ctx.currentTime + lead; },
   folk() {
-    const c = this.ctx, st = 60 / this.BPM / 4; if (!this.fg) { this.fg = c.createGain(); this.fg.gain.value = 0; this.fg.connect(this.out); this.ff = c.createBiquadFilter(); this.ff.type = 'lowpass'; this.ff.connect(this.fg); this.fn = this.f0 = c.currentTime + .1; }
+    const c = this.ctx, st = 60 / this.BPM / 4; if (!this.fg) { this.fg = c.createGain(); this.fg.gain.value = 0; this.fg.connect(this.out); this.ff = c.createBiquadFilter(); this.ff.type = 'lowpass'; this.ff.connect(this.fg); this.fn = c.currentTime + .1; this.f0 = this.fn - this.fs * st; }
     this.set(this.fg.gain, this.fire * .62, .2); this.set(this.ff.frequency, 700 + this.fire * this.fire * 9000, .2); if (this.fire > .02) this.set(this.mg.gain, .34 * (1 - Math.min(1, this.fire * 2.4)), .3); else { this.fn = c.currentTime + .1; this.f0 = this.fn - this.fs * st; return; } if (this.fn < c.currentTime - .5) { this.fn = c.currentTime + .05; this.f0 = this.fn - this.fs * st; }
     const hz = m => 440 * 2 ** ((m - 69) / 12), to = this.ff, old = this.mf; this.mf = to; while (this.fn < c.currentTime + .18) { const n = this.fs++, s = n % 16, bar = (n >> 4) % 16, t = this.fn, k = this.CH[bar], ch = { G: [43, 55, 59, 62, 67], C: [48, 55, 60, 64, 67], D: [50, 57, 62, 66, 69] }[k];
       if (s % 8 === 0) this.note(hz(ch[0] + (s ? (k === 'C' ? -5 : 7) - (k === 'D' ? 12 : 0) : 0)), t, .5, 'triangle', .5, 1100, to); if (s % 8 === 4 || s === 14) ch.slice(1).forEach((m, i) => this.note(hz(m), t + i * .009, .3, 'sawtooth', .07, 3000, to)); // guitar: bass note, strum
