@@ -127,7 +127,7 @@ const Net = (() => {
   async function enter(S) {
     N.joined = S.n; const room = N, a = E.api, g = G(), n = S.n, wait = ms => new Promise(r => setTimeout(r, ms)); a.closeMenu(); if (E.on) E.stop(); a.free(); for (let i = 0; i < 100 && (a.busy() || E.show || g.jam); i++) await wait(100); if (N !== room || room.S.n !== n) return; if (g.inside) a.leaveCabin(); a.toast(`${REGIONS[S.rid].name} it is`, 2.5);
     if (g.rid !== S.rid) { await a.travel(S.rid); if (g.rid !== S.rid) { N && (N.joined = -1); return; } } if (N !== room || room.S.n !== n || (room.S.ph !== 'load' && room.S.ph !== 'race')) return;
-    a.setBusy(true); a.fade(() => { a.setBusy(false); if (N !== room || room.S.n !== n) return; a.closeMenu(); setup(room.S); me().rd = n; hello(); });
+    a.setBusy(true); a.fade(() => { a.setBusy(false); if (N !== room || room.S.n !== n) return; a.closeMenu(); setup(room.S); (window.Quick?.on ? Quick.settle(12000) : Promise.resolve()).then(() => { if (N !== room || room.S.n !== n) return; me().rd = n; hello(); }); });
   }
   function setup(S) {
     const C = E.path(G().R, S.rid), row = i => [5 + (i >> 1) * 9, i % 2 ? 1.9 : -1.9], my = S.run.indexOf(N.id), room = N, n = S.n; // n is fixed here: S moves on to the next race while this one is still being wrapped up

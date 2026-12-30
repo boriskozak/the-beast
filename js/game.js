@@ -270,7 +270,9 @@ function banner(a, b, d = 3) { const t = $('ban'); t.firstElementChild.textConte
 
 // ---------- switching, travel, getting in and out ----------
 const wait = ms => new Promise(r => setTimeout(r, ms)), frame2 = () => new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; setTimeout(r, 30); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 400); });
-async function fade(fn) { $('fly').className = 'on'; await wait(380); fn(); await wait(120); $('fly').className = ''; }
+async function fade(fn) { $('fly').className = 'on'; await wait(380); fn(); await wait(120); await ready(); $('fly').className = ''; }
+// what comes into view next is prepared behind the overlay, with a short bar if that takes a moment
+async function ready(max = 12000) { const q = window.Quick, b = $('flyBar'); if (!q?.on) return; let t0 = performance.now(), x = 12; await q.settle(max, p => { if (performance.now() - t0 < 500) return; x += (Math.max(p * 100, x) - x) * .25 + (97 - x) * .012; b.hidden = false; b.lastChild.textContent = Math.floor(x) + '%'; b.firstChild.firstChild.style.transform = `scaleX(${x / 100})`; }); b.hidden = true; }
 async function lift(to, ms) { const a = G.cam.lift, t0 = performance.now(); if (calm) { G.cam.lift = to; return; } for (;;) { const k = clamp((performance.now() - t0) / ms, 0, 1); G.cam.lift = lerp(a, to, k * k * (3 - 2 * k)); if (k >= 1) return; await wait(16); } }
 async function switchTo(id) {
   if (Ev.solo || Ev.show) return;
@@ -279,7 +281,7 @@ async function switchTo(id) {
 async function travel(id, spot) {
   if (Ev.show) return; if (!busy) Ev.stop();
   if (G.inside) leaveCabin();
-  closeMenu(); if (busy) return; if (G.cook) packUp(); if (id === G.rid && !spot) return toast(`You are already in ${REGIONS[id].name}`, 2); busy = true; $('hud').classList.add('busy'); const from = G.rid, fly = $('fly'); $('us').innerHTML = id !== from ? usSvg(null, from, id) : ''; fly.lastElementChild.textContent = id !== from ? `${REGIONS[from].name} to ${REGIONS[id].name}` : ''; Snd.whoosh(); await lift(1, 850); fly.className = id !== from ? 'on map' : 'on'; const t0 = performance.now(); await wait(400); await frame2(); G.crew[save.who].g.visible = false; if (id !== from) enter(id, spot); else placeVan(...spot); renderer.compile(scene, cam); checkBear(); await wait(id !== from ? Math.max(0, 1500 - (performance.now() - t0)) : 60); fly.className = ''; Snd.whoosh(); await lift(0, 1100); busy = false; $('hud').classList.remove('busy'); banner(REGIONS[id].name, REGIONS[id].state, 2.6); goal();
+  closeMenu(); if (busy) return; if (G.cook) packUp(); if (id === G.rid && !spot) return toast(`You are already in ${REGIONS[id].name}`, 2); busy = true; $('hud').classList.add('busy'); const from = G.rid, fly = $('fly'); $('us').innerHTML = id !== from ? usSvg(null, from, id) : ''; fly.querySelector('p').textContent = id !== from ? `${REGIONS[from].name} to ${REGIONS[id].name}` : ''; Snd.whoosh(); await lift(1, 850); fly.className = id !== from ? 'on map' : 'on'; const t0 = performance.now(); await wait(400); await frame2(); G.crew[save.who].g.visible = false; if (id !== from) enter(id, spot); else placeVan(...spot); renderer.compile(scene, cam); checkBear(); await ready(20000); await wait(id !== from ? Math.max(0, 1500 - (performance.now() - t0)) : 60); fly.className = ''; Snd.whoosh(); await lift(0, 1100); busy = false; $('hud').classList.remove('busy'); banner(REGIONS[id].name, REGIONS[id].state, 2.6); goal();
 }
 const checkBear = () => { };
 function spotAt(s) { const p = G.R.nearRoad(s.x, s.z), d = Math.hypot(p.x - s.x, p.z - s.z); return d < 30 ? [p.x, p.z, p.a] : [s.x, s.z, 0]; }
