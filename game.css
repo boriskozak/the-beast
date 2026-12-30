@@ -209,3 +209,8 @@ body:has(#menu:not([hidden])) #mic:not([hidden]){width:max-content;max-width:min
 @media(orientation:landscape) and (max-height:520px) and (max-width:800px){body:has(#mic:not([hidden])) #cash{display:none}#mic{max-width:min(290px,calc(100vw - 448px - env(safe-area-inset-left) - env(safe-area-inset-right)))}}
 @media(prefers-reduced-motion:reduce){#mic.hot{animation:none}}
 html.app #mic{margin-top:env(safe-area-inset-top)}html.app body:has(#menu:not([hidden])) #mic{margin-top:0}
+/* the button for what each character carries */
+#ctx #bGear{position:relative;overflow:hidden;min-height:64px;min-width:150px;font-size:21px;background:rgba(35,93,135,.9);border-color:#fff;color:#fff;touch-action:none}
+#bGear span{position:relative;z-index:2;pointer-events:none}#bGear i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#e0662f;transform:scaleX(var(--k,0));transform-origin:left}#bGear u{position:absolute;z-index:1;top:0;bottom:0;width:6px;margin-left:-3px;left:calc(var(--m,-1)*100%);background:#ffe21a}
+.crew small+small{color:var(--sun)}
+@media(orientation:landscape) and (max-height:520px){#ctx #bGear{min-height:56px;min-width:128px;font-size:18px}}

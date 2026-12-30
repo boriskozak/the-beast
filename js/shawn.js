@@ -29,7 +29,7 @@ const Shawn = (() => {
   const PITCH = ['Hey, you want a SoulBloom?', 'Dude, you gotta take a SoulBloom gummy.', 'Can I offer you a SoulBloom?', 'You look like a SoulBloom guy. Here.', 'Quick question. Have you met my gummies?'];
   const RIDE = ['Hey, you want a SoulBloom?', 'Can I offer anybody a SoulBloom?', 'Dude, you gotta take a SoulBloom gummy.', 'I am not selling. I am sharing. There is a small fee.', 'Nobody has said SoulBloom in ten minutes. SoulBloom.', 'If the pager goes off, turn around. If Belen calls, I was never here.'];
   const WON = ['Pass. But thank you for asking in front of everyone.', 'I came here to race, man.', 'Is there a second prize?', 'My wife says yes. I say no.', 'Do I get to keep the snippers?', 'Free? What is wrong with it?'];
-  const SNIP = ['Snip, snip.', 'Relax. I do this for a living.', 'Who is next?', 'Hold still. Kidding. Mostly.', 'You will feel a small pinch.'];
+  const SNIP = ['These are clean. These were clean.', 'I keep a spare pair in the van. And a spare van.', 'You will feel a small pinch, then a long silence.', 'My hands only shake before.', 'Nobody has ever asked for these back.', 'I found these in the lost and found. At the airport.', 'Relax. I have only lost one. It turned up.', 'My other office has a door.'];
 
   const S = { wait: 55, ring: null, job: null, cut: null, last: -1, chat: 150, runs: 0, bel: 0 };
   const free = () => { const g = G(); return !(Ev.net && Ev.net.room) && g.mode === 'play' && !api().busy() && !g.cook && !g.jam && !Deals.on && !Ev.solo && !Ev.show && $('menu').hidden; };
@@ -109,13 +109,13 @@ const Shawn = (() => {
     }, a = half(1), c = half(-1); g.add(mesh(new T3.CylinderGeometry(.0075, .0075, .014, 14).rotateX(Math.PI / 2), M('#8d939b', .25, 1), false)); g.userData.open = k => { a.rotation.z = -k * .42; c.rotation.z = k * .42; }; g.userData.open(.5); return g;
   }
   let prop = null, act = 0;
-  if (typeof Gear !== 'undefined') Gear.add(ID, { label: 'Snip', hand: () => { prop = snippers(); const w = new T3.Group(); prop.position.y = .1; w.add(prop); return w; }, use: () => { act = .7; clip(); setTimeout(clip, 260); api().toast(`Dr Shawn: ${next('snip', SNIP)}`, 2.2); }, step: dt => { if (!prop) return; act = Math.max(0, act - dt); prop.userData.open(act ? .5 + .5 * Math.cos(act / .35 * Math.PI * 2 + Math.PI) : .45); }, clear: () => { act = 0; } });
+  const gear = () => Gear.add(ID, { name: 'the snippers', label: 'Snip', hint: 'Dr Shawn brought the snippers. He says they are clean enough', hand: () => { prop = snippers(); const w = new T3.Group(); prop.position.y = .1; w.add(prop); return w; }, use: () => { act = .7; clip(); setTimeout(clip, 260); api().toast(`Dr Shawn: ${next('snip', SNIP)}`, 2.2); }, step: dt => { if (!prop) return; act = Math.max(0, act - dt); prop.userData.open(act ? .5 + .5 * Math.cos(act / .35 * Math.PI * 2 + Math.PI) : .45); }, stop: () => { act = 0; } });
 
   $('pgY').addEventListener('click', () => { Snd.blip(); if (S.ring && free()) go(); }); $('pgN').addEventListener('click', () => { Snd.blip(300); if (S.ring) skip(); });
   $('snB').addEventListener('pointerdown', e => { e.preventDefault(); cut(); });
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (S.cut) { e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat && (k === ' ' || k === 'enter')) cut(); } else if (S.ring && !e.repeat) { if (k === 'p') $('pgY').click(); else if (k === 'o') $('pgN').click(); } }, true);
   return {
-    ID, S, CASES, step, dress, snippers, offer, raced, online, cut, soon: s => { S.wait = s; }, get job() { return S.job; },
+    ID, S, CASES, gear, step, dress, snippers, offer, raced, online, cut, soon: s => { S.wait = s; }, get job() { return S.job; },
     pad(hit) { if (S.cut) { if (hit.cross || hit.square || hit.r2) cut(); return true; } if (S.ring && (hit.touch || hit.create)) { $('pgY').click(); return true; } return false; },
     target: () => S.job && !S.cut && S.job.rid === G().rid ? S.job.at : null,
     goal(o) { const j = S.job; if (!j) return false; const s = Math.max(0, Math.ceil(j.left)); o.firstChild.textContent = `ER: ${CASES[j.i][0]}`; o.lastChild.textContent = `Get to ${j.place}. ${s >= 60 ? (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') : s + ' seconds'} left`; return true; }

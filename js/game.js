@@ -133,7 +133,7 @@ function titlePose() {
 function start() {
   if (G.mode !== 'title') return; if ((Pad.on || G.tv) && fullOK()) full(); Snd.start(); G.mode = 'play'; $('title').classList.add('off'); setTimeout(() => $('title').hidden = true, 600); $('hud').hidden = false; for (const k in G.crew) G.crew[k].g.visible = false; placeVan(...REGIONS.harmony.spawn); Sky.set(REGIONS.harmony.hour, true); hud(); settle(); goal(true); keysHelp(); Ev.net?.started();
 }
-const keysHelp = () => { if (Pad.on) return; if (!touch) toast('W A S D drive, Space drift, Shift boost, F get out, E smoke, M map, V camera, 1 to 6 switch', 7); else toast('Steer with your left thumb, gas on the right', 5); };
+const keysHelp = () => { if (Pad.on) return; if (!touch) toast('W A S D drive, Space drift, Shift boost, F get out, G use gear on foot, E smoke, M map, V camera, 1 to 6 switch', 7); else toast('Steer with your left thumb, gas on the right', 5); };
 
 // ---------- physics ----------
 function drive(dt) {
@@ -196,6 +196,8 @@ function walk(dt) {
 // js/steal.js is only fetched when somebody on foot first comes near a car
 let stealTry = 0; const nearCar = o => Math.hypot(o.x - F.x, o.z - F.z) < 18;
 function loadSteal() { if (!G.folk || (stealTry && performance.now() < stealTry)) return; if (!G.R.traffic.some(nearCar) && !G.R.g.children.some(o => o.userData.car && nearCar(o.position))) return; stealTry = performance.now() + 4000; const s = document.createElement('script'); s.src = 'js/steal.js'; s.onerror = () => s.remove(); document.head.appendChild(s); }
+// js/gear.js is fetched on the first walk, or after a while of driving
+let gearTry = 0; function loadGear() { if (!G.folk || G.mode !== 'play' || Ev.solo || (!G.onFoot && G.t < 25) || (gearTry && performance.now() < gearTry)) return; gearTry = performance.now() + 6000; const s = document.createElement('script'); s.src = 'js/gear.js'; s.onerror = () => s.remove(); document.head.appendChild(s); }
 function traffic(dt) {
   for (const t of G.R.traffic) {
     const n = t.S.length - 1, i = Math.floor(t.u), a = t.S[i], b = t.S[Math.min(n, i + 1)], f = t.u - i, L = Math.hypot(b.x - a.x, b.z - a.z) || 1, dir = Math.atan2(b.x - a.x, b.z - a.z) + (t.d < 0 ? Math.PI : 0); let x = lerp(a.x, b.x, f) - Math.cos(dir) * t.lane, z = lerp(a.z, b.z, f) + Math.sin(dir) * t.lane;
@@ -312,7 +314,7 @@ const doneN = () => MISSIONS.filter((m, i) => save.did.includes(i)).length;
 function tripMenu() {
   if (busy || G.cook || G.jam || Ev.solo || Ev.show) return; const n = doneN(); menu('<h2>Missions</h2>', `<p>${n} of ${MISSIONS.length} done. Pick any one and Beast goes straight there.</p><div class="grid">${MISSIONS.map((m, i) => `<button class="opt${i === save.m ? ' cur' : ''}" data-trip="${i}">${m.t}<small>${m.r ? REGIONS[m.r].name : 'Anywhere'}. ${i === save.m ? 'You are on this one' : save.did.includes(i) ? 'Done. Play it again' : 'Skip to this one'}</small></button>`).join('')}</div><div class="grid" style="margin-top:14px"><button class="opt big" data-ev="list">Races and challenges<small>${Ev.wins()} of 7 van races won</small></button></div>`);
 }
-function whoMenu() { if (busy || G.cook) return; if (Ev.solo) return toast('Switch drivers after this one', 2); menu('<h2>Who is driving?</h2>', `<div class="crew">${crew().filter(c => G.faces[c.id]).map(c => `<button data-who="${c.id}" class="${c.id === save.who ? 'cur' : ''}"><img src="${G.faces[c.id]}" alt=""><div><b>${c.name}</b><em>${c.perk}</em><small>${c.perkText}</small></div></button>`).join('')}</div>`); }
+function whoMenu() { if (busy || G.cook) return; if (Ev.solo) return toast('Switch drivers after this one', 2); menu('<h2>Who is driving?</h2>', `<div class="crew">${crew().filter(c => G.faces[c.id]).map(c => `<button data-who="${c.id}" class="${c.id === save.who ? 'cur' : ''}"><img src="${G.faces[c.id]}" alt=""><div><b>${c.name}</b><em>${c.perk}</em><small>${c.perkText}</small>${G.gear ? G.gear.tag(c.id) : ''}</div></button>`).join('')}</div>`); }
 // any trip can be started from the map
 function startTrip(i) { const m = MISSIONS[i]; closeMenu(); take(i); if (i > 13 && !save.did.includes(13)) save.did.push(13); if (m.stops) save.stops = []; store(); if (fits(m)) goal(true); else { banner(m.t, m.d, 3); travel(m.r); } }
 let sure = 0;
@@ -351,7 +353,7 @@ function miniMap(R) { const c = document.createElement('canvas'), N = 1024; c.wi
 const mc = $('mini').getContext('2d');
 function drawMini() { const R = G.R, W = 330, HH = 226, z = .95 - Math.min(.35, Math.abs(V.f || 0) * .012), p = G.onFoot ? F : V, a = G.cam.a || 0, tg = target(); mc.save(); mc.fillStyle = '#c4cdd8'; mc.fillRect(0, 0, W, HH); mc.translate(W / 2, HH * .62); mc.rotate(a + Math.PI); const s = z * 1.35; mc.scale(s, s); mc.save(); mc.scale(1 / R.mk, 1 / R.mk); mc.drawImage(R.mini, -(p.x + R.half) * R.mk, -(p.z + R.half) * R.mk); mc.restore();
   if (Ev.line()) Route.line = Ev.line(); else Route.step(1 / 20, R, p, tg); if (Route.line) { mc.lineJoin = mc.lineCap = 'round'; for (const [c, w] of [['rgba(60,20,90,.55)', 11], ['#b56bff', 7]]) { mc.strokeStyle = c; mc.lineWidth = w / s; mc.beginPath(); mc.moveTo(0, 0); for (let i = Route.line.length - 1; i >= 0; i--) mc.lineTo(Route.line[i][0] - p.x, Route.line[i][1] - p.z); mc.stroke(); } } if (R.walkers) { mc.fillStyle = 'rgba(40,46,56,.5)'; }
-  const dot = (x, y, r, c, edge) => { let dx = x - p.x, dz = y - p.z; const L = Math.hypot(dx, dz), m = 82 / s * 1.15; if (L > m) { if (!edge) return; dx *= m / L; dz *= m / L; } mc.fillStyle = c; mc.strokeStyle = '#000'; mc.lineWidth = 3 / s; mc.beginPath(); mc.arc(dx, dz, r / s, 0, TAU); mc.fill(); mc.stroke(); }; if (!Ev.solo) for (const t of G.R.traffic) dot(t.x, t.z, 4, '#c9ccd2'); Ev.dots(dot); for (const q of R.stops || []) if (!save.stops.includes(q.name)) dot(q.x, q.z, 7, '#d8792a'); if (G.onFoot) dot(V.x, V.z, 9, '#5aa7e8', 1); if (tg) dot(tg[0], tg[1], 11, '#ffc02e', 1); mc.restore();
+  const dot = (x, y, r, c, edge) => { let dx = x - p.x, dz = y - p.z; const L = Math.hypot(dx, dz), m = 82 / s * 1.15; if (L > m) { if (!edge) return; dx *= m / L; dz *= m / L; } mc.fillStyle = c; mc.strokeStyle = '#000'; mc.lineWidth = 3 / s; mc.beginPath(); mc.arc(dx, dz, r / s, 0, TAU); mc.fill(); mc.stroke(); }; if (!Ev.solo) for (const t of G.R.traffic) dot(t.x, t.z, 4, '#c9ccd2'); Ev.dots(dot); G.gear?.dots(dot); for (const q of R.stops || []) if (!save.stops.includes(q.name)) dot(q.x, q.z, 7, '#d8792a'); if (G.onFoot) dot(V.x, V.z, 9, '#5aa7e8', 1); if (tg) dot(tg[0], tg[1], 11, '#ffc02e', 1); mc.restore();
   mc.save(); mc.translate(W / 2, HH * .62); mc.rotate((G.cam.a || 0) - p.a); mc.fillStyle = '#fff'; mc.strokeStyle = '#000'; mc.lineWidth = 5; mc.beginPath(); mc.moveTo(0, -17); mc.lineTo(12, 13); mc.lineTo(0, 6); mc.lineTo(-12, 13); mc.closePath(); mc.stroke(); mc.fill(); mc.restore(); }
 
 // ---------- camera ----------
@@ -402,7 +404,7 @@ function tick(dt) {
   Pad.poll(dt);
   G.t += dt; const paused = !$('menu').hidden; if (!paused) {
     if (G.mode === 'play') { acc = Math.min(acc + dt, .1); while (acc >= 1 / 60) { drive(1 / 60); acc -= 1 / 60; } if (G.onFoot) walk(dt); if (G.inside) roam(dt); coach.step(dt); cookStep(dt); Sky.set(Sky.hour + (G.cook ? 0 : dt / 60 * (G.R.dj || G.R.game ? .35 : 1))); G.boost = Math.min(100, G.boost + dt * (save.who === 'boris' ? 2 : .5)); }
-    Weather.step(dt); if (!Ev.solo) traffic(dt); if (G.steal) G.steal.step(dt); else if (G.onFoot && fr % 10 === 0) loadSteal(); Ev.step(dt); Calls.step(dt); Shawn.step(dt); for (const f of G.R.tick) f(dt, G.t);
+    Weather.step(dt); if (!Ev.solo) traffic(dt); if (G.steal) G.steal.step(dt); else if (G.onFoot && fr % 10 === 0) loadSteal(); Ev.step(dt); if (G.gear) G.gear.step(dt); else if (fr % 30 === 0) loadGear(); Calls.step(dt); Shawn.step(dt); for (const f of G.R.tick) f(dt, G.t);
     for (const k of G.R.knock) if (k.v) { const o = k.obj; k.v[1] -= 13 * dt; o.position.x += k.v[0] * dt; o.position.y += k.v[1] * dt; o.position.z += k.v[2] * dt; o.rotation.x += k.w[0] * dt; o.rotation.z += k.w[2] * dt; const y = G.R.gh(o.position.x, o.position.z) + .12; if (o.position.y < y) { o.position.y = y; k.v[1] = Math.abs(k.v[1]) * .35; k.v[0] *= .7; k.v[2] *= .7; k.w = k.w.map(v => v * .6); } }
     FX.step(dt); drawVan(dt); Tracks.step();
   }

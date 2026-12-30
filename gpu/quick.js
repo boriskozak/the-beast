@@ -216,7 +216,10 @@
     if (m === G.R.groundMat) return 5;
     if (m.polygonOffset && m.map && o.geometry.attributes.position.count > 400) return 8;
     let own2 = 0;
-    for (let p = o; p; p = p.parent) if (p.__own) own2 = p.__own;
+    for (let p = o; p; p = p.parent) if (p.__own) {
+      own2 = p.__own;
+      if (own2 < 20) break;
+    }
     if (!o.frustumCulled && !o.isInstancedMesh) return own2 === 20 ? part(o, m) : own2 || 300;
     let s = o.boundingSphere;
     if (!s) {
