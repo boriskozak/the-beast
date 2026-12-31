@@ -4,7 +4,7 @@
 // Your own trip is left alone: while the crew is on something, only the pay, longest air and a mission's "done" mark reach the save.
 'use strict';
 const Coop = (() => {
-  const w = Ev.net.wire, $ = id => document.getElementById(id), NONE = -1, SKIP = [13], LEAD = 2600, HOLD = 60000, now = () => Date.now(); // SKIP: picking up Brendan changes who rides along in your own game
+  const w = Ev.net.wire, $ = id => document.getElementById(id), NONE = -1, SKIP = [13], LEAD = 2600, HOLD = 60000, now = () => Date.now(); // SKIP: the one that changes who rides along in your own game
   let a, G, MISSIONS = []; // the game hands these over once it is there
   const FLAGS = ['bestAir', 'lastStars', 'lastMeat', 'rimAir', 'sawTD', 'jamDone', 'suited', 'gelato', 'coffee', 'cay'];
   const key = C => C.rev + '.' + C.by, room = () => w.N, C = () => { const N = room(); return N && N.C && N.out !== key(N.C) ? N.C : null; }, open = () => { const c = C(); return c && c.m >= 0 && !c.fin ? c : null; };

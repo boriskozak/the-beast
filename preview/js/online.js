@@ -178,10 +178,12 @@ const Net = (() => {
       if (g.onFoot || g.inside || (on && on.ph === 'count') || a0busy()) continue; if (Math.hypot(v.x - V.x, v.z - V.z) < 8.2 && Math.abs(V.y - v.y) < 2) shove(v, V);
     }
   }
-  // a van between the camera and you would fill the whole picture, so it is left out for as long as it stands there
+  // a van between the camera and you would fill the whole picture, so it is left out for as long as it stands there.
+  // The line from the camera to just short of you is cut against the van's box, seen from the van. A camera that ends up inside the van counts too, however close to you it is
   function between(v, g) {
-    const c = g.cam, p = g.onFoot ? g.foot : g.van; if (g.inside || g.view > 1 && !g.onFoot || c.y - v.y > 7) return false; const dx = p.x - c.x, dz = p.z - c.z, L = dx * dx + dz * dz; if (L < 9 || L > 400) return false; const r = g.van !== p ? 1.6 : v.g.visible ? 1.8 : 2.2;
-    for (const o of [-2.6, -1.3, 0, 1.3, 2.6]) { const x = v.x + Math.sin(v.a) * o - c.x, z = v.z + Math.cos(v.a) * o - c.z, at = (x * dx + z * dz) / L, k = clamp(at, 0, .85); if (Math.hypot(x - dx * k, z - dz * k) < (at < 0 ? .9 : r)) return true; } return false;
+    const c = g.cam, foot = g.onFoot, p = foot ? g.foot : g.van; if (g.inside || (g.view > 1 && !foot) || c.y - v.y > 7 || p.y - v.y > 2.6 || Math.hypot(v.x - p.x, v.z - p.z) > 30) return false; // sitting inside, seen from far above, or you are up on a roof or a hill
+    const s = Math.sin(v.a), k = Math.cos(v.a), dx = (p.x - c.x) * .85, dz = (p.z - c.z) * .85, x = c.x - v.x, z = c.z - v.z, m = (foot ? .25 : .75) + (v.g.visible ? 0 : .3); let t0 = 0, t1 = 1; // a little more room before it comes back, so it doesn't flicker
+    for (const [o, d, h] of [[x * k - z * s, dx * k - dz * s, 1.05 + m], [x * s + z * k, dx * s + dz * k, 3.6 + (v.g.visible ? .1 : .3)]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(o) > h) return false; continue; } const a = (-h - o) / d, b = (h - o) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); if (t0 > t1) return false; } return true;
   }
   const a0busy = () => E.api.busy();
   // each phone moves only its own van, so a bump gives half on each side
