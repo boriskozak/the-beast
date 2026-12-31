@@ -48,7 +48,9 @@ Online tests use a small relay on your own computer, never the public ones. Voic
 - `votelogic.js`: rooms of 2 to 8 players through every way a vote can go, without the 3D game. Give it an older copy as a second folder to test mixed versions.
 - `rooms.js`: two phones share a room, vote, race and come back.
 - `bigroom.js`: many phones open one link at different times, and some drop out.
-- `voice.js`, `voiceline.js`: voice in talk rooms, a refused microphone, lost messages, and networks that block the direct line.
+- `badline.js`: a direct line that dies, a phone that vanishes, the names' direct or relay labels, and nine or ten players taking turns.
+- `fullvoice.js`: a full room with everybody talking while they race. Give it an older copy as a second folder to mix versions.
+- `voice.js`, `voiceline.js`: voice in ordinary rooms and in talk rooms, a refused microphone, lost messages, and networks that block the direct line.
 
 **Places and play**
 - `tour.js`: every place in turn, in the rain, and that nothing breaks.
@@ -67,7 +69,7 @@ Online tests use a small relay on your own computer, never the public ones. Voic
 - `fps.js`, `thinkcost.js`, `drawcost.js`: time per frame, in total, for the game's own work, and for drawing.
 - `split.js`, `parts.js`, `block.js`, `onscreen.js`: what a frame's time and triangles go to.
 
-`lib.js` (server and browser), `gpushim.js` (lets a headless browser take pictures of the new graphics) and `broker.js` (the local relay) are shared by the others.
+`film.js` makes the README's pictures and clips. `lib.js` (server and browser), `lite.js` (light phones for the room tests), `gpushim.js` (lets a headless browser take pictures of the new graphics) and `broker.js` (the local relay) are shared by the others.
 
 ## Releasing
 

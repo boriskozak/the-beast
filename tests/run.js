@@ -15,6 +15,7 @@ const quick = [
   ['how-to and steering tip', 'howto.js ROOT gl phone'],
   ['reload button and updates', 'update.js ROOT gl phone'],
   ['votes, light rooms', 'votelogic.js ROOT'],
+  ['dead and lost lines, nine phones', 'badline.js ROOT'],
   ['two phones in a room', 'rooms.js ROOT gl phone'],
   ['rain comes and goes', 'rainlogic.js ROOT'],
 ];
@@ -28,7 +29,8 @@ const more = [
   ['big room', 'bigroom.js ROOT 6'],
   ['voice, lobby', 'voice.js ROOT gl phone lobby'],
   ['voice, race', 'voice.js ROOT gl phone race'],
-  ['no voice in plain rooms', 'voice.js ROOT gl phone plain'],
+  ['voice, talk room', 'voice.js ROOT gl phone lobby talk'],
+  ['full room, all talking', 'fullvoice.js ROOT'],
   ['every place, new graphics', 'tour.js ROOT gpu phone'],
   ['every place, older graphics', 'tour.js ROOT gl ipad'],
   ['borrowed car, one trip', 'steal.js ROOT gl a'],

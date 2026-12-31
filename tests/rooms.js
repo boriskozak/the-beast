@@ -152,6 +152,9 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     ok(true, 'race ends, list is back');
     await w(600);
     await shot(A, 'after' + r);
+    const way = await A.evaluate(() => { const f = document.querySelector('.folks'); f && f.scrollIntoView({ block: 'center' }); return [...document.querySelectorAll('.folks .way')].map(e => e.textContent).join(' '); });
+    ok(/^direct( direct)*$/.test(way), 'names say ' + way);
+    await shot(A, 'names' + r);
     log(await say(A));
   }
   console.log(T, bad ? 'FAILED ' + bad : 'ALL OK');

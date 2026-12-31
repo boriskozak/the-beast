@@ -1,9 +1,10 @@
-// voice.js FOLDER gl|gpu size lobby|race|plain : three phones in a talk room, C refuses the microphone. plain: an ordinary room has no voice
+// voice.js FOLDER gl|gpu size lobby|race [talk] : three phones in an ordinary room, or in a talk room, where the voice lines are up before anybody taps. C refuses the microphone
 const { serve, open, sizes } = require('./lib.js'),
   { broker } = require('./broker.js'),
   fs = require('fs');
-const [, , dir, g = 'gl', size = 'phone', part = 'lobby'] = process.argv,
-  T = `[voice ${part} ${g} ${size}]`;
+const [, , dir, g = 'gl', size = 'phone', part = 'lobby', kind = 'plain'] = process.argv,
+  talk = kind === 'talk',
+  T = `[voice ${part} ${kind} ${g} ${size}]`;
 let bad = 0;
 const w = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
@@ -107,22 +108,21 @@ const w = ms => new Promise(r => setTimeout(r, ms));
   const up = (p, n) =>
     p.waitForFunction(n => Object.values(Ev.net.room.P).filter(p => p.voice && p.voice.up).length === n, { timeout: 25000 }, n);
   const shot = (p, n) => p.screenshot({ path: require('./lib').out(`v_${n}_${g}_${size}.png`) }).catch(() => {});
-  const A = await mk('A', part === 'plain' ? '#race=new' : '#race=newtalk');
+  const A = await mk('A', talk ? '#race=newtalk' : '#race=new');
   await ready(A);
   await click(A, '#play');
   await A.waitForSelector('#net .folks', { timeout: 20000 });
   const h = await A.evaluate(() => location.hash);
-  if (part === 'plain') {
-    await w(1500);
-    ok((await mic(A)) === 'none' && !/talk/.test(h) && (await A.evaluate(() => __ask === 0)), 'plain room has no voice ' + h);
-  } else {
-    ok(/^#race=talk/.test(h), 'talk room link');
+  {
+    ok(/^#race=talk/.test(h) === talk, 'room link ' + h.replace(/=.*/, ''));
     const [B, C] = await Promise.all([mk('B', h), mk('C', h, true)]);
     await Promise.all([ready(B), ready(C)]);
     await click(B, '#play');
     await click(C, '#play');
-    await Promise.all([A, B, C].map(p => up(p, 2)));
-    ok(true, 'everyone linked to everyone');
+    await Promise.all([A, B, C].map(p => p.waitForFunction(() => Object.values(Ev.net.room.P).filter(p => p.in).length === 3 && document.getElementById('mic') && !document.getElementById('mic').hidden, { timeout: 25000 })));
+    if (talk) await Promise.all([A, B, C].map(p => up(p, 2)));
+    else await w(1500);
+    ok((await Promise.all([A, B, C].map(p => p.evaluate(() => Object.values(Ev.net.room.P).filter(p => p.voice).length)))).join() === (talk ? '2,2,2' : '0,0,0'), talk ? 'everyone linked to everyone' : 'no voice line before the first tap');
     ok((await Promise.all([A, B, C].map(p => p.evaluate(() => __ask)))).join() === '0,0,0', 'nobody asked for the mic on joining');
     log('buttons', await mic(A), '/', await mic(C));
     const ia = await id(A),
@@ -131,7 +131,7 @@ const w = ms => new Promise(r => setTimeout(r, ms));
       const q0 = await heard(B);
       await w(1500);
       const q1 = await heard(B);
-      ok(q1[ia][0] === q0[ia][0], 'silence while muted');
+      ok(!talk || q1[ia][0] === q0[ia][0], 'silence while muted');
       await shot(B, 'off');
       await click(A, '#mic');
       await B.waitForFunction(() => /talking smack/.test(document.getElementById('mic').textContent), { timeout: 9000 });
@@ -140,7 +140,7 @@ const w = ms => new Promise(r => setTimeout(r, ms));
       await w(2500);
       const h2 = await heard(B),
         h3 = await heard(C);
-      ok(h2[ia][0] > q1[ia][0] && h2[ia][3], 'B hears A ' + JSON.stringify(h2[ia]));
+      ok(h2[ia][0] > (talk ? q1[ia][0] : 0) && h2[ia][3], 'B hears A ' + JSON.stringify(h2[ia]));
       ok(h3[ia][0] > 0, 'C hears A with no mic');
       log('A', await mic(A));
       await shot(A, 'on');
@@ -175,7 +175,10 @@ const w = ms => new Promise(r => setTimeout(r, ms));
         'after leaving: no button, no sound left',
       );
     } else {
+      const tt = Date.now();
       await click(B, '#mic');
+      await up(B, 2);
+      ok(true, 'voice up ' + (Date.now() - tt) + ' ms after the tap');
       await A.evaluate(() => {
         document.querySelector(`[data-ev="net:vote:${Ev.net.room.S.opts[0]}"]`).click();
         document.querySelector('[data-ev="net:go"]').click();
