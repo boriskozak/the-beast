@@ -4,9 +4,9 @@ Six friends in a Sprinter van. A snowy 3D driving game for phones, tablets and d
 
 **[Play it here](https://boriskozak.github.io/the-beast/)**
 
-![Racing down a snowy mountain road and off a jump](media/race-mountain.gif)
+<img src="media/race-mountain.gif" alt="Racing down a snowy mountain road and off a jump" width="100%">
 
-![Racing through a city in the rain at dusk](media/race-city.gif) ![Racing along the beach at sunset](media/race-beach.gif)
+<img src="media/race-city.gif" alt="Racing through a city in the rain at dusk" width="49%"> <img src="media/race-beach.gif" alt="Racing along the beach at sunset" width="49%">
 
 ![Inside the van](media/inside.jpg)
 
