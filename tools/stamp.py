@@ -1,11 +1,11 @@
-# stamp.py FOLDER : gives this release a number and every code file a short code, in index.html and version.json. Nothing changes when no file did. Tests, tools, media and .md files don't count.
+# stamp.py FOLDER : gives this release a number and every code file a short code, in index.html and version.json. Nothing changes when no file did. Tests, tools, media, a preview copy and .md files don't count.
 import sys,os,re,json,hashlib,time
 D=sys.argv[1]; H=lambda b:hashlib.sha256(b).hexdigest()
 p=D+'/index.html'; s=open(p).read(); s=re.sub(r'\?h=[0-9a-f]{8}"','"',s); s,n=re.subn(r'window\.BUILD=\{v:\d+,f:\{[^}]*\}\}','window.BUILD={v:0,f:{}}',s); assert n==1
 allf={}
 for d,_,f in os.walk(D):
     r=os.path.relpath(d,D)
-    if r.split('/')[0] in ('media','.git','.github','tests','tools'): continue
+    if r.split('/')[0] in ('media','.git','.github','tests','tools','preview'): continue
     for x in f:
         q=os.path.normpath(os.path.join(r,x))
         if q in ('index.html','version.json') or x.endswith('.md'): continue
