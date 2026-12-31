@@ -1,6 +1,6 @@
 # Beast multiplayer: how it works
 
-Up to eight phones race each other in a browser game, and the project runs no server. Free public message relays introduce the phones, WebRTC connects them directly, and one phone acts as referee. This describes release 202612310010.
+Up to eight phones race each other in a browser game, and the project runs no server. Free public message relays introduce the phones, WebRTC connects them directly, and one phone acts as referee. This describes release 202612310311.
 
 The name for this is a **peer-to-peer mesh with host migration**. Mesh means every phone has its own line to every other phone, with nothing in the middle wherever the network allows it. Host migration means that if the phone in charge leaves, another one takes over. Game people would also call it **client-authoritative**, meaning each phone gets the final word on its own van.
 
@@ -52,7 +52,7 @@ The room is the only part that matters once a race is on. If the relays went dow
 ## One race, start to finish
 
 1. **Open the link.** The phone hashes the room code twice: once for a topic name, once for a key. It connects to all three relays and joins that topic.
-2. **Say hello.** Every phone posts a hello about once a second: who is here, their driver, vote, bet and finish time. Someone new gets an answer within half a second or so.
+2. **Say hello.** Every phone posts a hello about once a second: who is here, their driver, vote, bet and finish time, plus any direct line they have stopped hearing. Someone new gets an answer within half a second or so.
 3. **Dial everyone.** Each pair of phones trades connection details over the relays, then tries to open a direct line.
 4. **Vote.** The referee offers three places. Once everyone has voted there are 3 seconds left. If somebody taps Start first, the others get 15.
 5. **Load.** The winner is picked, with ties broken at random. All phones travel there and report ready. The referee waits for everyone, up to 30 seconds.
@@ -123,6 +123,10 @@ The usual fix for a pair that can't connect is a TURN server, which relays the w
 
 Every phone connects to every other one. With eight players that is 7 lines per phone and 28 in the room.
 
+A direct line can die long before the browser says so. So each phone keeps its own watch: 0.7 seconds of silence while the other van is moving, or 1.5 when it is parked, and a few quick checks later the line counts as dead. It tells the other phone in its next hello, and both use the relays for that pair until the line is back.
+
+The list of names in the room shows which path each player is on: direct, relay, or connecting while the first tries are still going.
+
 ## The referee
 
 Somebody has to decide when the vote is over and who won. With no server, that job goes to one of the phones: the one that has been in the room longest.
@@ -143,7 +147,7 @@ Votes last 15 seconds, or 3 once everyone has voted. The green light comes 5.2 s
 
 After a race with two or more people still around, the room goes straight to the next vote, for 25 seconds this time.
 
-The referee checks these rules five times a second. After any change it sends out the whole race state: which phase, which place, who is racing, start time, finish times, bets and results. It repeats that about once a second even when nothing changed.
+The referee checks these rules five times a second. After any change it sends out the whole race state: which phase, which place, who is racing, who sat out last, start time, finish times, bets and results. It repeats that about once a second even when nothing changed.
 
 Sending the whole state sounds wasteful, but it was about 250 bytes with three phones in the room. In return, a lost message fixes itself a second later, and a newcomer is up to date after one message. Nobody ever has to ask "what did I miss".
 
@@ -212,13 +216,13 @@ Traffic is switched off during races, so there is no other moving scenery to kee
 
 ## Voice
 
-Voice chat exists only in rooms whose code starts with `talk`. It uses a second WebRTC connection per pair, so an audio problem can't take the race down with it.
+Voice chat works in every online room. It uses a second WebRTC connection per pair, so an audio problem can't take the race down with it. Those connections are only dialed once somebody turns a microphone on.
 
 Everyone starts muted. The phone asks for the microphone only after a tap, and lets go of it on mute, on leaving, or when the page is hidden. Audio is capped at about 20 kbit/s and nothing is recorded.
 
 Unlike race data, voice has no backup path. If two phones can't connect directly, those two can't hear each other.
 
-Voice is still unproven. It failed between two real devices on the same Wi-Fi. A fix shipped in 4dcb893, but nobody has confirmed it on real phones yet.
+It works on real phones: two of them on the same Wi-Fi, the same two on 5G, and a real race between two people. A full room of eight, all talking, has only been tried in simulation.
 
 ## Messages and traffic
 
@@ -234,7 +238,7 @@ Everything is small JSON. These sizes come from three pretend phones running the
 
 Positions go out once per direct line. With eight players that works out to about 12 KB a second out of each phone, and the same coming in. That is my arithmetic, before network overhead. A five minute race would be about 4 MB each way.
 
-Hellos and race state always go over the relays too, so that everyone stays in touch if a direct line dies. When some pair has no line, every second position also goes through a relay that everyone shares. In the test, a referee with no direct lines at all sent 9.4 messages a second, about 2 KB.
+Hellos and race state always go over the relays too, so that everyone stays in touch if a direct line dies. When some pair has no line, or has one that has gone quiet, every second position also goes through a relay that everyone shares. In the test, a referee with no direct lines at all sent 9.4 messages a second, about 2 KB.
 
 ## Choices and what they cost
 
@@ -245,7 +249,7 @@ Hellos and race state always go over the relays too, so that everyone stays in t
 - **A phone as referee, without a majority vote.** Works with two players and survives losing any phone. The cost is that a split room runs two races until it heals.
 - **Each phone reports its own position and finish.** Your own van responds instantly, whatever the network does. The cost is that a modified page can claim any finish time it likes.
 - **Whole state every time instead of changes only.** No replay, no ordering, no gaps to repair. It works because the state is about 250 bytes and would stop working if it grew a lot.
-- **No libraries.** Rooms, relays, direct lines and the referee fit in one 50 KB file. The cost is that every odd network case is ours to find. [Trystero](https://github.com/dmotz/trystero) is a library built on the same idea of public relays for introductions and WebRTC for data.
+- **No libraries.** Rooms, relays, direct lines and the referee fit in one 53 KB file. The cost is that every odd network case is ours to find. [Trystero](https://github.com/dmotz/trystero) is a library built on the same idea of public relays for introductions and WebRTC for data.
 
 ## What breaks, and what happens then
 
@@ -254,10 +258,10 @@ Hellos and race state always go over the relays too, so that everyone stays in t
 | One or two relays | Nothing visible. The phone keeps retrying, waiting up to 15 seconds or so between tries. |
 | All three relays | Phones with direct lines keep racing. Nobody can join, redial or take over as referee. |
 | One pair can't connect directly | Those two see each other through the relays at 6 updates a second instead of 12.5. |
-| A direct line dies mid-race | That van coasts 0.7 seconds, then slides back to its last known spot and sits there until the browser gives up on the line. In a Chrome test that took 15 seconds. Then the relays take over. |
+| A direct line dies mid-race | After about a second of silence the relays take over, at half the update rate. That van coasts through most of the gap. If the line is still quiet 6 seconds later, the phones hang up and dial again. |
 | A racer's phone locks | After 6 seconds they no longer count as here, and the race stops waiting for them. Back within 2 minutes, they keep their place in the room. |
-| The referee's phone locks | The next phone takes over after 7 seconds. In the test it took 7.3. |
-| Somebody reloads mid-race | They come back as a new player and wait for the next vote. The race carries on without them. |
+| The referee's phone locks | The next phone takes over after 7 seconds. In two tests it took 7.1 and 7.3. |
+| Somebody reloads mid-race | They come back as a new player and wait for the next vote. The race carries on without them. If they pick the same driver, they show up with a 2 after the name until the old copy has been silent for 20 seconds. |
 | Somebody never finishes loading | The race starts without waiting for them after 30 seconds. |
 | The room splits in two | Each half gets a referee. The higher term wins when they meet again. |
 | STUN is unreachable | Phones on the same Wi-Fi can still connect. Others most likely fall back to the relays. |
@@ -288,20 +292,20 @@ The key never changes and there is no way to remove someone. If a link leaks, ma
 
 ## Known bugs and limits
 
-Found while writing this. Nothing has been changed in the game. The fixes are suggestions.
+Writing this turned up five problems. The first three are fixed in this release, and the last two are still there. The before and after numbers come from tests with pretend phones.
 
-1. **A ninth player never races.** The screen says "You are in the next one", but the referee always picks the eight who have been there longest. In a nine player test the same one sat out three races in a row. Fix: put whoever sat out first in line.
-2. **A dead direct line freezes a van for about 15 seconds.** The game waits for the browser to declare the line failed. Fix: if a player's hellos still arrive but positions don't for a second or two, use the relay right away.
-3. **A vanished phone makes everyone chatty.** Until it is forgotten after 2 minutes, the others send every position to a relay as well. The test showed 12.5 a second where there should have been none. Harmless with friends, rude to a free relay. Fix: ignore phones that are away when choosing the path.
+1. **Fixed: a ninth player never raced.** The screen said "You are in the next one", but the referee always picked the eight who had been there longest. In a nine player test the same one sat out three races in a row. Now whoever sat out most recently goes first, and the same test benched a different player each time.
+2. **Fixed: a dead direct line froze a van for about 15 seconds.** The game waited for the browser to declare the line failed. Now it calls a line dead after about a second of silence and switches to the relays by itself. With the network cut in a test, the longest wait between updates went from 15.8 seconds to 0.9.
+3. **Fixed: a vanished phone made everyone chatty.** Until it was forgotten after 2 minutes, the others sent every position to a relay as well, 12.5 a second. Harmless with friends, rude to a free relay. Now a phone that has been silent for 6 seconds no longer counts when choosing the path, and the same test shows none.
 4. **Referee order trusts phone clocks.** "Longest in the room" uses each phone's own time of arrival. A phone with a slow clock can jump the line. All phones still agree on who it is, so nothing breaks.
 5. **Short codes are weak.** Generated codes are strong, but a hand-typed link works with as few as 3 characters. Both the room name and the key come from that code, so somebody could guess it.
 
 Limits that aren't bugs:
 
-- Eight racers. More would mean a different network shape.
+- Eight racers at a time. More would mean a different network shape.
 - No accounts, so no lasting scores between rooms.
 - No logs or metrics. The monitoring system is a friend texting that it was glitchy.
-- The numbers here come from Chrome on a computer. Safari on real iPhones may differ, above all the 15 seconds in number 2.
+- The numbers here come from Chrome on a computer. Safari on real iPhones may differ.
 
 ## What would change to serve strangers at scale
 
@@ -327,4 +331,4 @@ There is one cheap step before all that: add TURN and keep everything else. Clou
 
 In online.js, good places to start are `say` and `take` (sending and receiving), `lead` (the referee's rules), `host` (which state to believe) and `beat` (runs every 80 milliseconds).
 
-**How this was checked.** The behavior comes from reading release 202612310010. The timings and sizes come from running it in Chrome with up to three pretend phones and a private relay. The nine player test used one real copy of the game and eight fake players. The public relays and real iPhones were not part of the tests.
+**How this was checked.** The behavior comes from reading release 202612310311. The timings and sizes come from running it in Chrome with up to three pretend phones and a private relay. The nine player test used one real copy of the game and eight fake players. The public relays and real iPhones were not part of those tests. What is known from real phones is in the Voice section.
