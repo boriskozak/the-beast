@@ -1,11 +1,11 @@
-// Live voice in an online room. Off unless the room link starts with "talk" (…/#race=newtalk makes one).
+// Live voice in every online room. Lines are only dialed once somebody turns a microphone on. In a room whose code starts with "talk" (…/#race=newtalk makes one) they are up from the start.
 // Everybody starts muted and can listen without giving the microphone. It is only asked for on a tap, and let go on mute, on leaving, or when the page is hidden.
 // Voice goes straight from phone to phone on its own connections, apart from the race data. It never passes through the relays and nothing is recorded.
 // Safari hides a phone's own address until the microphone is allowed, and some home networks cannot find a hidden one. So a line that is not up yet is dialed again right after the first yes.
 'use strict';
 const Voice = (() => {
   const T = { stream: null, on: false, busy: false, talk: false, lvl: 0, need: false }, KBPS = 20; let bar = null, note = null, meter = null, duck = 1;
-  const net = () => Ev.net.wire, room = () => { const N = net().N; return N && N.code.startsWith('talk') && typeof RTCPeerConnection !== 'undefined' ? N : null; };
+  const net = () => Ev.net.wire, room = () => { const N = net().N; return N && typeof RTCPeerConnection !== 'undefined' ? N : null; }, wanted = p => T.on || p.mic || net().N.code.startsWith('talk');
   const quiet = sdp => sdp.replace(/a=fmtp:(\d+) ((?:[^\r\n]*;)?useinbandfec=1[^\r\n]*)/g, (m, a, b) => /usedtx/.test(b) ? m : `a=fmtp:${a} ${b};usedtx=1`); // send next to nothing while nobody speaks
   function drop(p) { const v = p.voice; p.voice = null; if (!v) return; v.pc.onconnectionstatechange = null; try { v.pc.close(); } catch (e) { } if (v.el) { v.el.srcObject = null; v.el.remove(); } }
   function line(p, sid) {
@@ -47,7 +47,7 @@ const Voice = (() => {
     const N = room(); if (!N) { if (bar) bar.hidden = true; if (duck !== 1 && Snd.ctx) { duck = 1; Snd.out.gain.setTargetAtTime(.8, Snd.ctx.currentTime, .15); } return; } const me = N.P[N.id]; if (!me.in) return;
     if (meter) { meter.an.getByteTimeDomainData(meter.d); let e = 0; for (const q of meter.d) e += (q - 128) ** 2; T.lvl = Math.sqrt(e / 512) / 128; if (T.lvl > .02) meter.last = t; speak(t - meter.last < 700); } else if (T.on) speak(true);
     if (T.talk && t - (T.sent || 0) > 1000) { T.sent = t; net().say({ k: 'vt', on: true }); }
-    let loud = false; each(p => { if (p.talk && t - p.talkT > 2600) p.talk = false; if (p.talk) loud = true; if (!p.in || !p.vo || t - p.seen > 6000) { if (p.voice && t - p.seen > 9000) drop(p); return; } const v = p.voice; if (v && !v.up && v.sent && !v.far && t - v.said > 3000 && N.id < p.id) { v.said = t; net().say({ k: 'vo', sid: v.sid, sdp: v.sent }, p, 'relay'); } if (v && !v.up && t - v.t > 14000) lost(p); if (!p.voice && N.id < p.id && t - (p.vT || 0) > [0, 2000, 8000, 20000][Math.min(3, p.vtries || 0)]) call(p); });
+    let loud = false; each(p => { if (p.talk && t - p.talkT > 2600) p.talk = false; if (p.talk) loud = true; if (!p.in || !p.vo || t - p.seen > 6000) { if (p.voice && t - p.seen > 9000) drop(p); return; } const v = p.voice; if (v && !v.up && v.sent && !v.far && t - v.said > 3000 && N.id < p.id) { v.said = t; net().say({ k: 'vo', sid: v.sid, sdp: v.sent }, p, 'relay'); } if (v && !v.up && t - v.t > 14000) lost(p); if (!p.voice && wanted(p) && N.id < p.id && t - (p.vT || 0) > [0, 2000, 8000, 20000][Math.min(3, p.vtries || 0)]) call(p); });
     const k = loud ? .4 : 1; if (k !== duck && Snd.out && Snd.ctx) { duck = k; Snd.out.gain.setTargetAtTime(.8 * k, Snd.ctx.currentTime, .15); } show(t);
   }
   // the button: a quiet "Mic off" until somebody talks, then a big nudge to answer
@@ -60,7 +60,7 @@ const Voice = (() => {
   }
   // after a try has failed: what happened, in words. Kinds of address only, so it is safe to send to somebody
   function check(nm) {
-    const L = []; each(p => { if (p.in && p.vo && p.vlost && !(p.voice && p.voice.up)) L.push(`${nm[p.id]}: try ${p.vlost + 1}. Last one: ${p.vlast}. Race line ${p.dc ? 'direct' : 'by relay'}`); }); const s = L.join('\n');
+    const L = []; each(p => { if (p.in && p.vo && p.vlost && wanted(p) && !(p.voice && p.voice.up)) L.push(`${nm[p.id]}: try ${p.vlost + 1}. Last one: ${p.vlast}. Race line ${p.dc ? 'direct' : 'by relay'}`); }); const s = L.join('\n');
     if (!note) { if (!s) return; note = document.createElement('div'); note.id = 'micnote'; note.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:70;pointer-events:none;max-width:min(340px,80vw);font:500 11px/1.4 system-ui;color:#fff;background:rgba(10,12,16,.72);padding:6px 9px;border-radius:8px;white-space:pre-line'; document.body.append(note); }
     const h = s ? 'Voice check\n' + s : ''; if (note.textContent !== h) note.textContent = h; note.hidden = !h;
   }
