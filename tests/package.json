@@ -1,0 +1,14 @@
+{
+  "name": "beast-tests",
+  "private": true,
+  "description": "Checks for the game. The game itself needs none of this.",
+  "scripts": {
+    "test": "node run.js quick",
+    "all": "node run.js all"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "puppeteer-core": "26.3.0",
+    "ws": "8.23.4"
+  }
+}
