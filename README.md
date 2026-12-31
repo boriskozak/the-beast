@@ -14,6 +14,8 @@ Six friends in a Sprinter van. A snowy 3D driving game for phones, tablets and d
 
 Open an online room from the title screen and share the link. Everyone who opens it can join, pick a driver and vote on the next place. No account needed. Phones find each other through free public message relays (messages are encrypted with a key that is only in the link), then connect directly where they can. Players in a room can see each other's IP address. Bets use the game's own play money.
 
+Under the hood it is a peer-to-peer mesh with host migration, and the project runs no server. [How the multiplayer works](docs/multiplayer.md) is the full design, with diagrams, tradeoffs and known limits.
+
 ## Controls
 
 - **Touch:** left thumb steers, buttons on the right drive. Drag to look around.
