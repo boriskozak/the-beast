@@ -151,6 +151,8 @@
   var wave = null;
   var isPlain = /* @__PURE__ */ new WeakSet();
   var seen = /* @__PURE__ */ new WeakSet();
+  // true once everything in this group has its shaders
+  Q.made = (g) => { let ok = !Q.open; ok && g.traverseVisible((o) => { if (ok && drawn(o) && !seen.has(o)) ok = false; }); return ok; };
   var shown = /* @__PURE__ */ new WeakMap();
   Q.pace = () => [Math.round(lost), slow, Math.round(still), Math.round(now() - touch), Math.round(rest())];
   Q.setup = (rend) => {

@@ -224,6 +224,7 @@ const Sky = {
     const el = Math.sin(p * Math.PI) * (day ? 1.02 : .8) + .06, az = lerp(-1.9, 1.9, p) + .5;
     this.sunDir.set(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el) * .8).normalize();
     u.dir.value.copy(this.sunDir);
+    this.zoom(this.wide || this.half); // long soft shadows near dark need a smaller patch of ground, and far fewer things drawn into it
     this.light.color.copy(u.sun.value); this.light.intensity = lerp(a[4], b[4], t) * 1.12;
     this.hemi.color.lerpColors(a[5], b[5], t); this.hemi.groundColor.lerpColors(a[6], b[6], t); this.hemi.groundColor.lerp(new T3.Color('#b4bdcc').multiplyScalar(this.night > .5 ? .25 : 1), .55); this.hemi.color.lerp(new T3.Color('#a3bbdf'), .4 * (1 - this.night)); this.hemi.intensity = lerp(a[7], b[7], t) * lerp(.78, 1.1, this.night);
     { const w = Math.max(Weather.k, typeof Rain === 'object' ? Rain.sky : 0), st = smooth(.35, 1, w), grey = this.gy || (this.gy = new T3.Color()); grey.set('#aeb8c4').multiplyScalar((typeof Rain === 'object' ? 1 - .42 * Rain.sky : 1) * lerp(.06, .95, smooth(-.02, .5, Math.sin((h - 6) / 13.9 * Math.PI)))); u.top.value.lerp(grey, st * .72); u.hor.value.lerp(grey, st * .6); u.cov.value = lerp(.3, 1, smooth(.0, .8, w)); this.light.color.lerp(grey, st * .35); this.light.intensity *= lerp(1, .42, st); u.sun.value.multiplyScalar(lerp(1, .3, st)); this.hemi.intensity *= lerp(1, 1.22, st);
@@ -236,7 +237,7 @@ const Sky = {
       const old = this.env; this.env = this.pm.fromScene(this.envScene, 0, .1, 100); this.scene.environment = this.env.texture; if (old) old.dispose();
     }
   },
-  half: 46, zoom(h) { if (h === this.half || !this.light) return; this.half = h; const c = this.light.shadow.camera; c.left = c.bottom = -h; c.right = c.top = h; c.updateProjectionMatrix(); },
+  half: 46, zoom(h) { this.wide = h; h = Math.round(h * (this.hour > 17.6 || this.hour < 6.8 ? .72 : 1)); if (h === this.half || !this.light) return; this.half = h; const c = this.light.shadow.camera; c.left = c.bottom = -h; c.right = c.top = h; c.updateProjectionMatrix(); },
   follow(p, t) {
     this.u.t.value = t; const l = this.light, k = this.half * 2 / 1536 * 4;
     const x = Math.round(p.x / k) * k, z = Math.round(p.z / k) * k;
