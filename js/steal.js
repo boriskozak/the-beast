@@ -67,7 +67,7 @@ window.G.steal = (() => {
     const w = who, p = w.p, R = w.R, q = me(), dx = q.x - w.x, dz = q.z - w.z, d = Math.hypot(dx, dz); w.t += dt; if (R !== G.R || d > 130 || w.t > 60) return bye();
     const chase = w.t > 1.5 && w.t < 8 && d > 5 && G.ride && !w.done; if (w.t > 8 || (w.t > 3 && !G.ride)) w.done = 1; w.v = damp(w.v, chase ? 4.7 : 0, 4, dt); w.a += angDiff(w.a, Math.atan2(dx, dz)) * (1 - Math.exp(-7 * dt)); w.x += Math.sin(w.a) * w.v * dt; w.z += Math.cos(w.a) * w.v * dt;
     if (G.ride) push(w, { car: ride.car, x: V.x, z: V.z, a: V.a }, .5); const h = R.hit(w.x, w.z, .34); if (h) { w.x += h[0] * h[2]; w.z += h[1] * h[2]; }
-    p.ph += w.v * dt * lerp(3.84, 1.87, smooth(1.8, 5, w.v)); p.g.position.set(w.x, R.h(w.x, w.z) + (R.onRoad(w.x, w.z) < .3 ? .12 : 0), w.z); p.g.rotation.set(0, w.a, 0); p.pose(G.t, w.v, w.v < .3 && w.done ? 'hip' : '');
+    p.ph += w.v * dt * p.turn(w.v); p.g.position.set(w.x, R.h(w.x, w.z) + (R.onRoad(w.x, w.z) < .3 ? .12 : 0), w.z); p.g.rotation.set(0, w.a, 0); p.pose(G.t, w.v, w.v < .3 && w.done ? 'hip' : '');
     if (w.v < 1 && !w.done) { const f = Math.sin(w.t * 13); p.aR.a.rotation.set(-2.15 + f * .22, 0, -.15); p.aR.c.rotation.set(-1.15 + f * .25, 0, 0); p.aL.a.rotation.set(-.5, 0, .5); p.aL.c.rotation.set(-.7, 0, 0); p.torso.rotation.x = .1; }
   }
 

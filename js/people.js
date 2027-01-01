@@ -57,14 +57,15 @@ function makePerson(id) {
   if (id === 'brendan') { const c = chains(hg, J); c.position.set(0, -h0, -hz); torso.add(c); }
   { const sh = new T3.Mesh(new T3.PlaneGeometry(.95, .8).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ map: TEX.puff, color: '#000', transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 })); sh.position.y = .035; g.add(sh); g.userData.sh = sh; }
   const arm = (o, s) => ({ o, S: new T3.Vector3(s * J.sh[0], J.sh[1] - h0, J.sh[2] - hz), v: o.c.position.clone(), h: new T3.Vector3(s * (J.hand[0] - J.el[0]), J.hand[1] - J.el[1], J.hand[2] - J.el[2]).applyAxisAngle(new T3.Vector3(0, 0, 1), -s * ARM_A) });
-  const p = { mesh: m, J, h0, ikL: arm(aL, 1), ikR: arm(aR, -1), id, g, hips, torso, head, aL, aR, lL, lR, ph: Math.random() * 6 };
+  const p = { mesh: m, J, h0, ikL: arm(aL, 1), ikR: arm(aR, -1), id, g, hips, torso, head, aL, aR, lL, lR, fL, fR, ph: Math.random() * 6 };
   p.pose = (t, speed, mode) => {
-    hips.rotation.set(0, 0, 0); hips.position.x = 0; fL.rotation.set(0, 0, 0); fR.rotation.set(0, 0, 0);
+    hips.rotation.set(0, 0, 0); hips.position.x = 0; hips.position.z = hz; fL.rotation.set(0, 0, 0); fR.rotation.set(0, 0, 0);
     g.userData.sh.visible = mode !== 'sit' && mode !== 'wheel';
     if (mode === 'sit' || mode === 'wheel') { // seated; hips are placed by whoever seats them
       const q = t + p.g.id * 1.7, talk = mode === 'sit' ? Math.max(0, Math.sin(q * .55)) : 0; hips.position.y = h0; torso.rotation.set(-.12, 0, 0); head.rotation.set(.08 + Math.sin(q * 2.3) * .03 * talk, mode === 'sit' ? Math.sin(q * .37) * .5 : Math.sin(q * .3) * .12, 0); lL.a.rotation.set(-1.42, 0, .1); lR.a.rotation.set(-1.42, 0, -.1); lL.c.rotation.x = lR.c.rotation.x = mode === 'sit' ? 1.38 : 1.05;
       if (mode === 'wheel') { aL.a.rotation.set(-.95, 0, -.1); aR.a.rotation.set(-.95, 0, .1); aL.c.rotation.set(-.5, 0, -.12); aR.c.rotation.set(-.5, 0, .12); } else { aL.a.rotation.set(-.35, 0, .16); aR.a.rotation.set(-.35 - talk * .45, 0, -.16); aL.c.rotation.set(-1.0, 0, -.3); aR.c.rotation.set(-1.0 - talk * (.5 + Math.sin(q * 3.1) * .35), 0, .3 * (1 - talk)); } return;
     }
+    const go = window.Moves && Moves.go(p, speed); if (go) speed = 0; // js/motion.js takes the walking over once it is here
     const w = Math.min(1, speed / 1.2), run = smooth(2.2, 4.6, speed), k = p.ph / TAU, c1 = Math.cos(p.ph); let low = 0;
     [[lL, fL, 0, 1], [lR, fR, .5, -1]].forEach(([l, f, o, s]) => { const h = gait('hip', k + o, run) * w, n = gait('knee', k + o, run) * w, pitch = gait('foot', k + o, run) * w, foot = lerp(.112, lerp(.062, .04, run), w), tilt = Math.atan((J.foot[0] - foot) / (J.hip[1] - J.foot[1]));
       l.a.rotation.set(-h, 0, -s * tilt); l.c.rotation.set(n, 0, 0); f.rotation.set(clamp(pitch + h - n, -.5, .95), 0, s * tilt * .9);
@@ -81,6 +82,8 @@ function makePerson(id) {
       else if (mode === 'rock') { aR.a.rotation.set(-2.5, 0, -.35); aR.c.rotation.x = -.5; torso.rotation.set(-.12, 0, -.12); head.rotation.set(-.2, .3, .12); lL.a.rotation.set(-.1, 0, -.01); lR.a.rotation.set(.05, 0, .01); aL.a.rotation.set(.1, 0, .45); }
       else if (mode === 'hip') { aL.a.rotation.set(.2, 0, .55); aL.c.rotation.set(-1.0, 0, -1.1); }
     }
+    if (go) Moves.step(p, go);
   };
+  p.turn = v => window.Moves ? Moves.rate(p, v) : lerp(3.84, 1.87, smooth(1.8, 5, v)); // how far p.ph turns per metre walked
   p.pose(0, 0, ''); return p;
 }

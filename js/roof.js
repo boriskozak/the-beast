@@ -34,7 +34,7 @@ function walk(dt, ks = {}) {
   const m = api().busy() ? 0 : 1, x = (inp.x + (ks.d || 0) - (ks.a || 0)) * m, y = (-inp.y + (ks.w || 0) - (ks.s || 0)) * m, k = Math.min(1, Math.hypot(x, y)); if (r.sit && k > .3) { r.sit = 0; r.x = SEAT.x; r.z = .05; }
   if (r.sit) { seat(p, G.t); F.x = p.g.position.x; F.z = p.g.position.z; F.y = p.g.position.y; F.a = V.a; F.v = 0; if ((F.br = (F.br ?? 1) - dt) < 0) { F.br = 2.9; if (!G.R.def.summer) breath(F.x + Math.sin(F.a) * .25, F.y + 1.5, F.z + Math.cos(F.a) * .25, F.a); } return; }
   F.v = damp(F.v, k > .12 ? 1.5 * k : 0, 9, dt); if (k > .12) F.a += angDiff(F.a, G.cam.a + Math.atan2(-x, y)) * (1 - Math.exp(-11 * dt)); const a = F.a - V.a, ph0 = Math.floor(p.ph / Math.PI - .12);
-  r.x = clamp(r.x + Math.sin(a) * F.v * dt, -.62, .62); r.z = clamp(r.z + Math.cos(a) * F.v * dt, -3.05, 1.3); r.h = damp(r.h ?? deck(r.x, r.z), deck(r.x, r.z), 14, dt); const o = at(r.x, r.h, r.z); F.x = o.x; F.z = o.z; F.y = o.y; p.ph += F.v * dt * 3.84; if (Math.floor(p.ph / Math.PI - .12) !== ph0 && F.v > .4) Snd.step(false, F.v);
+  r.x = clamp(r.x + Math.sin(a) * F.v * dt, -.62, .62); r.z = clamp(r.z + Math.cos(a) * F.v * dt, -3.05, 1.3); r.h = damp(r.h ?? deck(r.x, r.z), deck(r.x, r.z), 14, dt); const o = at(r.x, r.h, r.z); F.x = o.x; F.z = o.z; F.y = o.y; p.ph += F.v * dt * p.turn(F.v); if (Math.floor(p.ph / Math.PI - .12) !== ph0 && F.v > .4) Snd.step(false, F.v);
   if ((F.br = (F.br ?? 1) - dt) < 0) { F.br = 2.7; if (!G.R.def.summer) breath(F.x + Math.sin(F.a) * .22, F.y + 1.62, F.z + Math.cos(F.a) * .22, F.a); }
   p.g.position.set(F.x, F.y, F.z); p.g.rotation.set(0, F.a, 0); p.pose(G.t, F.v, '');
 }

@@ -6,6 +6,7 @@
 | [three.js](https://threejs.org) r188, changed slightly | inside `gpu/beast-gpu.js` | MIT, the same text |
 | People, clothes and hair from [MakeHuman](http://www.makehumancommunity.org) community assets | `js/humans.js`, `js/humans2.js`, `js/humans3.js`, `js/humans4.js`, `js/humans5.js`, `js/humans6.js`, `js/moods.js`, `ppl/` | CC0 |
 | [VRM Avatar Maker](https://github.com/ffunch/vrm-avatar-maker) by Flemming Funch, used to assemble the people | the same files | MIT, text below |
+| Walk, jog and run motion from Ajian Motion, fitted to our people | `js/motion.js` | MIT, text in `lib/ajian-motion-LICENSE.txt` and `lib/ajian-motion-NOTICE.md` |
 | Photo textures from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), edited | `tex/` | CC0 |
 | Bowlby One and Barlow Condensed, loaded from [Google Fonts](https://fonts.google.com) | not included here | SIL Open Font License |
 
