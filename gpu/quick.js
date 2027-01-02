@@ -533,6 +533,7 @@
       if (!Q.need && !Q.asked && !Q.loose) Q.step++;
       else Q.step = Math.min(0, Q.step);
       if (Q.step > 0) {
+        if (!Q.ready) dust();
         Q.ready = WARM.ready = true;
         WARM.first = 2;
         for (const f of Q.waits.splice(0)) f();
@@ -541,8 +542,11 @@
       WARM.on = !Q.all;
     };
   };
+  // one grain of dust nobody can see, so the first real puff finds its shader made
+  const dust = () => typeof FX === "object" && FX.l && FX.emit(G.van.x, G.van.y + 1, G.van.z, 0, 0, 0, 0.01, 0, 4, 0, [0, 0, 0]);
   Q.settle = (max = 9e3, on) => new Promise((ok) => {
     if (!Q.on || !Q.ready) return ok();
+    dust();
     Q.hold++;
     held = now();
     Q.step = -2;
@@ -557,6 +561,14 @@
       Q.hold--;
       ok();
     }
-    Q.waits.push(end);
+    // what must be there is ready: while it is still covered, a moment more for the rest of the place, so none of it is made while driving
+    Q.waits.push(() => {
+      if (over) return;
+      const t1 = now(), more = setInterval(() => {
+        if (!over && now() - t1 < 1800 && (Q.flight.size || Q.open || Q.left)) return;
+        clearInterval(more);
+        end();
+      }, 40);
+    });
   });
 })();

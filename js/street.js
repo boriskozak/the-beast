@@ -40,7 +40,7 @@ window.Street = (() => {
   }
   const made = {};
   function road(strip, old, cross) {
-    const key = old.polygonOffsetFactor; if (made[key]) return made[key]; const GPU = Sky.r?.backend && window.BeastGPU, base = { map: TEX.street, polygonOffset: true, polygonOffsetFactor: key, polygonOffsetUnits: -2 }; let m;
+    const key = cross ? -5 : -2; /* avenues never meet each other, nor do the cross streets: two surfaces do for all of them */ if (made[key]) return made[key]; const GPU = Sky.r?.backend && window.BeastGPU, base = { map: TEX.street, polygonOffset: true, polygonOffsetFactor: key, polygonOffsetUnits: -2 }; let m;
     if (GPU) {
       const { W3, TSL: t } = GPU, { texture, positionWorld, cameraPosition, uniform, vec2, vec3, float, smoothstep, mix, materialColor, reflect, select, step, uv } = t, u = {}; for (const k in uni) u[k] = uniform(0).onRenderUpdate(() => uni[k].value); const hor = uniform(new W3.Color()).onRenderUpdate((f, s) => { s.value.copy(Sky.u.hor.value); });
       m = new W3.MeshLambertNodeMaterial(base); const w = positionWorld.xz, a = texture(TEX.snow_n, w.mul(.027)).b, b = texture(TEX.snow_n, w.mul(.37).add(vec2(.07, .11).mul(u.time).mul(u.wet))).rgb, c = texture(TEX.snow_n, vec2(w.x.mul(.49).sub(w.y.mul(.37)), w.x.mul(.37).add(w.y.mul(.49)))).b, alb = texture(TEX.street, uv()).rgb, snow = smoothstep(.34, .55, alb.dot(vec3(.333))), pud = smoothstep(.5, .62, a.mul(.8).add(b.z.mul(.2))).mul(snow.oneMinus()).toVar();
