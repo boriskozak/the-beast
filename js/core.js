@@ -231,7 +231,7 @@ const Sky = {
       const s = this.sunDir, lo = 1 - smooth(0, .45, s.y), f = .22 * (1 - this.night) * (.35 + lo), c = u.sun.value; Object.assign(AIR.dir, { x: s.x, y: s.y, z: s.z }); Object.assign(AIR.sun, { x: c.r * f, y: c.g * f, z: c.b * f }); const F = this.fogD; if (F) { this.scene.fog.near = F[0] * lerp(1, .25, st); this.scene.fog.far = F[1] * lerp(1.12, .42, st); } AIR.haze.x = lerp(.0007, .0042, st) + .0012 * lo * (1 - this.night); }
     { const low = smooth(16, 18, h) * (1 - smooth(19.4, 20.4, h)), P = this.pale || (this.pale = [new T3.Color('#ffe9d2'), new T3.Color('#c4d2e6')]); // the sky keeps its sunset; what it shines on stays close to its own color, so snow reads as snow
       this.light.color.lerp(P[0], .62 * low); this.hemi.color.lerp(P[1], .6 * low); this.hemi.intensity *= 1 + .5 * low; }
-    this.scene.fog.color.copy(u.hor.value).lerp(u.top.value, .22);
+    this.scene.fog.color.copy(u.hor.value).lerp(u.top.value, .22); this.air?.(this);
     if (force || this.envHour === undefined || Math.abs(this.envHour - h) > .6) {
       this.envHour = h; this.envGround.material.color.copy(this.hemi.groundColor).multiplyScalar(.7);
       const old = this.env; this.env = this.pm.fromScene(this.envScene, 0, .1, 100); this.scene.environment = this.env.texture; if (old) old.dispose();
