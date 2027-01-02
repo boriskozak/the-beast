@@ -60,6 +60,9 @@ Online tests use a small relay on your own computer, never the public ones. Voic
 - `princeton.js`, `venice.js`, `rockville.js`, `cartagena.js`: each side trip from start to finish, with pictures.
 - `river.js`, `drop.js`: drive up the jungle river and over the falls, with pictures on the way.
 - `falls.js`: going over the falls slowly, backwards or off centre, and getting unstuck at the bottom.
+- `fly.js`: one whole flight over Louisville, from the street and back onto it, with pictures on the way.
+- `flyfuzz.js`: hard flying, 80 landings from anywhere, and everything that must not happen in the air. `QUICK=1` skips the long parts.
+- `flycost.js`: what a picture costs on the street and in the air.
 - `rivals.js`: a race from start to finish, and where the other vans are.
 - `inout.js`: in and out of the jungle, the lagoon and Cartagena, with the map, weather and sound checked in each.
 - `onfoot.js`: walking, running and stopping, and that no arm or leg jumps.
