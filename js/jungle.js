@@ -5,7 +5,7 @@
 const SIZE = 720, N = 288, W = 7, POOL = [-262, -62, 25], LIP = 20;
 const RIVER = [[285, -25], [240, -52], [190, -30], [135, -66], [75, -40], [15, -72], [-45, -38], [-110, -72], [-170, -42], [-222, -64], [-256, -62]];
 const TRACK = [[-256, -62], [-250, -24], [-230, 22], [-188, 62], [-130, 78], [-60, 66], [10, 92], [80, 74], [150, 96], [215, 72], [262, 40], [286, 6], [285, -25]];
-const SPUR = [[352, -36], [318, -31], [285, -25]];
+const SPUR = [[352, -36], [318, -31], [285, -25]], FORK = [[-188, 62], [-196, 92], [-222, 116], [-254, 130]];
 const line = (pts, n) => new T3.CatmullRomCurve3(pts.map(p => new T3.Vector3(p[0], 0, p[1])), false, 'centripetal').getSpacedPoints(n);
 let MID = null; const near = { d: 0, i: 0 };
 const toRiver = (x, z) => { let m = 1e9, k = 0; for (let i = 0; i < MID.length; i++) { const p = MID[i], d = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z); if (d < m) { m = d; k = i; } } near.d = Math.sqrt(m); near.i = k; return near.d; };
@@ -71,7 +71,7 @@ function plants() {
   { const q = new Cards(); for (let i = 0; i < 4; i++) hang(q, (r() - .5) * 1.4, 0, (r() - .5) * .8, 2.4 + r() * 3.2, 1.2); K.vine = { g: q.geo(), far: 200 }; }
   return K;
 }
-function rockGeo(seed) { const r = rng(seed), g = new T3.IcosahedronGeometry(1, 2), p = g.attributes.position, C = [], U = [], c = new T3.Color(), a = new T3.Color('#6a675c'), b = new T3.Color('#4c6a2a'); const o = [r() * 9, r() * 9, r() * 9]; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = .74 + .34 * noise(x * 1.5 + o[0], y * 1.5 + z * 1.1 + o[1]) + .12 * noise(x * 4 + o[2], z * 4 + y * 3); p.setXYZ(i, x * k, y * k * .8, z * k); U.push((x + z) * .5, (y + z * .4) * .5); c.copy(a).lerp(b, smooth(.15, .75, y + noise(x * 3, z * 3) * .5)).multiplyScalar(.66 + .4 * smooth(-.6, .5, y)); C.push(c.r, c.g, c.b); } g.setAttribute('color', new T3.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g; }
+function rockGeo(seed) { const r = rng(seed), g = new T3.IcosahedronGeometry(1, 2), p = g.attributes.position, C = [], U = [], c = new T3.Color(), a = new T3.Color('#6a675c'), b = new T3.Color('#4c6a2a'); const o = [r() * 9, r() * 9, r() * 9], cut = Array.from({ length: 11 }, () => { const a = r() * TAU, h = r() * 1.7 - .7, q = Math.sqrt(Math.max(0, 1 - h * h)); return [Math.cos(a) * q, h, Math.sin(a) * q, .5 + r() * .26]; }); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = .8 + .3 * noise(x * 1.5 + o[0], y * 1.5 + z * 1.1 + o[1]) + .1 * noise(x * 4 + o[2], z * 4 + y * 3); let X = x * k, Y = y * k, Z = z * k; for (const c of cut) { const d = X * c[0] + Y * c[1] + Z * c[2] - c[3]; if (d > 0) { X -= c[0] * d * .92; Y -= c[1] * d * .92; Z -= c[2] * d * .92; } } p.setXYZ(i, X * 1.12, Y * .92, Z * 1.12); U.push((x + z) * .5, (y + z * .4) * .5); c.copy(a).lerp(b, smooth(.15, .75, y + noise(x * 3, z * 3) * .5)).multiplyScalar(.66 + .4 * smooth(-.6, .5, y)); C.push(c.r, c.g, c.b); } g.setAttribute('color', new T3.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g; }
 
 // ---------- the ground ----------
 class Jungle extends Region {
@@ -96,10 +96,15 @@ function river() {
   const raw = [], soft = new T3.Color(), cols = ['#7d7257', '#4b3c28', '#45602a', '#31491f', '#54482b', '#5d5a4c'].map(c => new T3.Color(c));
   return new Jungle({ size: SIZE, n: N, seed: 91, name: 'Jungle river', spots: [{ id: 'gate', name: 'The way in', x: 306, z: -28 }, { id: 'arch', name: 'The stone arch', x: 86, z: -42 }, { id: 'falls', name: 'The waterfall', x: -226, z: -63 }, { id: 'track', name: 'The forest track', x: 10, z: 92 }], noRock: 1, noBerm: 1, summer: 1, waterY: 0, raw, waterCol: '#22301f', clear: .14, chop: .42, foam: .22, deep: 1, people: 0,
     natural: (x, z) => { const y = raw.length < (N + 1) * (N + 1) ? land(x, z) : 0; raw.push(y); return y; },
-    roads: [{ pts: RIVER, w: W * 2 }, { pts: TRACK, w: 7.5, smooth: 5 }, { pts: SPUR, w: 7, smooth: 4 }],
+    roads: [{ pts: RIVER, w: W * 2 }, { pts: TRACK, w: 7.5, smooth: 5 }, { pts: SPUR, w: 7, smooth: 4 }, { pts: FORK, w: 7, smooth: 4 }],
     color: (c, x, z, y, ny, d) => { const e = R0.at(R0.E, x, z), n = noise(x * .09, z * .09), k = noise(x * .31, z * .31); if (e < 0) { c.copy(cols[0]).multiplyScalar(.8 + k * .5); return; } c.copy(cols[2]).lerp(cols[3], n).lerp(cols[4], smooth(.55, .8, k) * .8); c.lerp(cols[1], Math.max(1 - smooth(.6, 3, e + k), (1 - smooth(0, 3, d + k)) * .8)); c.lerp(cols[5], smooth(.72, .5, ny)); c.multiplyScalar(lerp(.62, 1.12, smooth(.42, .66, noise(x * .07 + 40, z * .07)))); },
     build
   });
+}
+// plants go down in squares of 90 m, so what is behind or far away costs nothing
+function lay(R, K, leafM, L) {
+  const o = new T3.Object3D(), c = new T3.Color(); o.rotation.order = 'XZY';
+  for (const k in L) { const bins = new Map(); for (const t of L[k]) { const q = Math.floor(t.x / 90) * 64 + Math.floor(t.z / 90); let b = bins.get(q); if (!b) bins.set(q, b = []); b.push(t); } for (const b of bins.values()) { const I = new T3.InstancedMesh(K[k].g, leafM, b.length); b.forEach((t, i) => { o.position.set(t.x, t.y, t.z); o.rotation.set(t.tx, t.a, t.tz); o.scale.set(t.s, t.s * t.sy, t.s); o.updateMatrix(); I.setMatrixAt(i, o.matrix); I.setColorAt(i, c.setRGB(t.c * (.94 + (i % 7) * .025), t.c, t.c * .9)); }); I.castShadow = !!K[k].shadow; I.receiveShadow = true; I.computeBoundingSphere(); const s = I.boundingSphere; R.g.add(I); R.lod.push({ I, x: s.center.x, z: s.center.z, r: s.radius, far: K[k].far }); } }
 }
 function build(R) {
   const r = rng(7), K = plants(), leafM = foliage(new T3.MeshLambertMaterial({ map: leafSheet(), alphaTest: .45, side: T3.DoubleSide, vertexColors: true })), L = {}, put = (k, x, z, s, o = {}) => (L[k] ||= []).push({ x, z, y: o.y ?? R.gh(x, z) - .06, s, a: o.a ?? r() * TAU, tx: o.tx || 0, tz: o.tz || 0, c: o.c ?? .8 + r() * .35, sy: o.sy || 1 });
@@ -108,7 +113,7 @@ function build(R) {
   const gaps = [[232, 14], [150, 12], [60, 20], [-20, 13], [-88, 12], [-150, 14]];
   const tree = (x, z, lean, s, k) => { if (E(x, z) < .8 || D(x, z) < 1.6 || x < -268 || T.some(t => Math.hypot(t[0] - x, t[1] - z) < 4.6)) return; T.push([x, z]); const [lx, lz] = lean || [0, 0]; put(k || (r() < .62 ? 'tree' : 'tall'), x, z, s, { tx: lz * .2, tz: -lx * .2, a: r() * TAU, sy: .9 + r() * .25 }); R.add({ x, z, r: .75 * s }); };
   for (const side of [-1, 1]) for (let i = 2; i < MID.length - 6; i += 2) { const a = MID[i], b = MID[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z), nx = -(b.z - a.z) / l * side, nz = (b.x - a.x) / l * side, open = gaps.some(g => Math.abs(a.x - g[0]) < g[1]); let e = 1.2 + r() * 3; let x = a.x + nx * (W + e), z = a.z + nz * (W + e), t = 0; while (E(x, z) < 1 && t++ < 6) { x += nx; z += nz; } if (!open || r() < .22) { if (r() < .6) tree(x, z, [-nx, -nz], .82 + r() * .35); } if (r() < .5) tree(a.x + nx * (W + 10 + r() * 9), a.z + nz * (W + 10 + r() * 9), null, .95 + r() * .4); if (r() < (open ? .4 : .16)) { const q = W + 1.6 + r() * 2.4, px = a.x + nx * q, pz = a.z + nz * q; if (E(px, pz) > .5 && D(px, pz) > 1.4) { put('palm', px, pz, .8 + r() * .5, { a: Math.atan2(nz, -nx) + (r() - .5) * .9, tx: -nz * .14, tz: nx * .14 }); R.add({ x: px, z: pz, r: .35 }); } } }
-  for (const s of R.roads[1].S) for (const side of [-1, 1]) if (r() < .3) { const a = r() * TAU, d = 6.5 + r() * 9; tree(s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, null, .8 + r() * .4); }
+  for (const s of [...R.roads[1].S, ...R.roads[3].S]) for (const side of [-1, 1]) if (r() < .3) { const a = r() * TAU, d = 6.5 + r() * 9; tree(s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, null, .8 + r() * .4); }
   // then everything that grows under them, thick at the edges and thinner where nobody can see
   for (let x = -345; x < 352; x += 2.7) for (let z = -230; z < 230; z += 2.7) {
     const px = x + r() * 2.7, pz = z + r() * 2.7, q = r(), v = r(), e = Math.min(E(px, pz), D(px, pz) + .2); if (e < .5 || px < -279 && Math.abs(pz + 62) < 60) continue;
@@ -116,10 +121,8 @@ function build(R) {
     if (v < .5) put('fern', px, pz, .7 + r() * .75); else if (v < .84) put('bush', px, pz, .75 + r() * .9); else if (e > 1.2) put('banana', px, pz, .8 + r() * .6);
   }
   for (let x = -352; x < 356; x += 8.5) for (let z = -350; z < 350; z += 8.5) { const px = x + r() * 7, pz = z + r() * 7, e = Math.min(E(px, pz), D(px, pz)); if (e < 15 || e > 150 && r() < .55 || r() < .12) continue; put('mass', px, pz, .9 + r() * .75 + smooth(40, 140, e) * .5, { c: .62 + r() * .45 }); }
-  arch(R, put, r); falls(R, put, r); rocks(R, r); gate(R, ['Cartagena', 'Hot showers, 40 min'], 334, -33.4, -Math.PI / 2, 'cartagena');
-  // into squares of 90 m, so what is behind or far away costs nothing
-  const o = new T3.Object3D(), c = new T3.Color(); o.rotation.order = 'XZY';
-  for (const k in L) { const bins = new Map(); for (const t of L[k]) { const q = Math.floor(t.x / 90) * 64 + Math.floor(t.z / 90); let b = bins.get(q); if (!b) bins.set(q, b = []); b.push(t); } for (const b of bins.values()) { const I = new T3.InstancedMesh(K[k].g, leafM, b.length); b.forEach((t, i) => { o.position.set(t.x, t.y, t.z); o.rotation.set(t.tx, t.a, t.tz); o.scale.set(t.s, t.s * t.sy, t.s); o.updateMatrix(); I.setMatrixAt(i, o.matrix); I.setColorAt(i, c.setRGB(t.c * (.94 + (i % 7) * .025), t.c, t.c * .9)); }); I.castShadow = !!K[k].shadow; I.receiveShadow = true; I.computeBoundingSphere(); const s = I.boundingSphere; R.g.add(I); R.lod.push({ I, x: s.center.x, z: s.center.z, r: s.radius, far: K[k].far }); } }
+  arch(R, put, r); falls(R, put, r); rocks(R, r); gate(R, ['Cartagena', 'Hot showers, 40 min'], 334, -33.4, -Math.PI / 2, 'cartagena'); gate(R, ['The drop', 'No brakes needed'], -246, 126.5, 1.18, 'lagoon');
+  lay(R, K, leafM, L);
   R.count = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v.length]));
   const ring = R.ring = new T3.Group(), gm = new T3.MeshBasicMaterial({ color: '#1d2f14', side: T3.DoubleSide, fog: false }), g2 = new T3.MeshBasicMaterial({ color: '#34481d', side: T3.DoubleSide, fog: false }); for (const s of [-1, 1]) { ring.add(new T3.Mesh(new T3.PlaneGeometry(80, 26).translate(0, 7, s * 16), gm)); for (let i = 0; i < 6; i++) ring.add(new T3.Mesh(new T3.PlaneGeometry(7, 9).rotateX(Math.PI / 2).translate(-32 + i * 12 + s * 3, 16 + i % 2 * 2, s * 9), g2)); }
   life(R, r);
@@ -265,7 +268,7 @@ function wake(S, often, dt, on, b = 0) {
 // the foot of a fall: low heavy mist, spray thrown clear of it, foam riding out
 function boil(S, often, dt, x, z, w, dir = 1, b = 0) {
   const r = Math.random;
-  for (let i = often(3, 20, dt); i > 0; i--) { const q = (r() - .5) * w * 1.15; S.add(MIST, x + dir * r() * 2, b + .6 + r() * 1.6, z + q, dir * (.9 + r() * 2.1), .5 + r() * 1.5, q * .16 + (r() - .5), 3.4 + r() * 1.6, 1.9, 2.4 + r() * 1.2, .5); }
+  for (let i = often(3, 27, dt); i > 0; i--) { const q = (r() - .5) * w * 1.15; S.add(MIST, x + dir * r() * 2, b + .6 + r() * 1.6, z + q, dir * (.9 + r() * 2.1), .5 + r() * 1.5, q * .16 + (r() - .5), 4 + r() * 2.8, 2.1, 2.4 + r() * 1.2, .33); }
   for (let i = often(4, 17, dt); i > 0; i--) { const q = (r() - .5) * w; S.add(r() < .5 ? FAN : PUFF, x + dir * r(), b + .2, z + q, dir * (1 + r() * 2.6), 2.4 + r() * 3, q * .2 + (r() - .5) * 2, 1.2 + r(), 1.9, .7 + r() * .4, .7, 7, 1, b); }
   for (let i = often(5, 7, dt); i > 0; i--) { const q = (r() - .5) * w * 1.1; S.add(FOAM, x + dir * (.5 + r() * 2), b + .04 + r() * .02, z + q, dir * (1.6 + r() * 1.6), 0, q * .22, 1.8, 1.1, 2.6 + r(), .75); }
 }
@@ -284,5 +287,5 @@ function life(R, r) {
 let hush = null; const sound = V => { const c = Snd.ctx; if (!c || !Snd.noise) return; if (!hush) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = Snd.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = .35; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(Snd.out); s.start(); hush = g; } Snd.set(hush.gain, G.rid === 'jungle' ? .018 + .13 * smooth(150, 18, Math.hypot(V.x - POOL[0], V.z - POOL[1])) : 0, .3); };
 const flurry = v => { if (Snow.o) Snow.o.visible = v; if (window.STORM && STORM.po) STORM.po.visible = v; }, snowless = v => { Ev.api.beast.body.traverse(o => { const c = o.material?.color; if (o.isMesh && (o.userData.sn || c && !o.material.map && c.getHexString() === 'f1f5fc')) { o.userData.sn = 1; o.visible = !v; } }); };
 REGIONS.jungle.make = river;
-window.Wild = { Cards, plants, leafSheet, soil, blocks, ruts, rockGeo, grow, cascade, gate, Spray, Shafts, Birds, FAN, PUFF, FOAM, MIST, every, wake, boil, flurry, snowless };
+window.Wild = { lay, Cards, plants, leafSheet, soil, blocks, ruts, rockGeo, grow, cascade, gate, Spray, Shafts, Birds, FAN, PUFF, FOAM, MIST, every, wake, boil, flurry, snowless };
 }

@@ -5,7 +5,7 @@ const Snd = {
   start() {
     this.session(); if (this.ctx) { this.wake(true); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!this.watcher) this.watcher = setInterval(() => this.watch(), 400); this.moved = this.now();
     try {
-      const c = this.ctx = new AC(); c.resume?.(); this.out = c.createGain(); this.out.gain.value = .8; const comp = c.createDynamicsCompressor(); this.out.connect(comp); comp.connect(c.destination);
+      const c = this.ctx = new AC(); c.resume?.(); this.out = c.createGain(); this.out.gain.value = .8; const comp = this.comp = c.createDynamicsCompressor(); this.out.connect(comp); comp.connect(c.destination);
       const nb = this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const gain = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to || this.out); return g; }, loop = () => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; s.start(); return s; }, filt = (t, f, q, to) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
       this.eg = gain(0); this.ef = filt('lowpass', 400, 1.2, this.eg); this.eo = [['sawtooth', 1], ['square', .5], ['sawtooth', 1.505]].map(([t, m]) => { const o = c.createOscillator(); o.type = t; const g = gain(m === 1 ? .5 : .28, this.ef); o.connect(g); o.start(); return [o, m]; });

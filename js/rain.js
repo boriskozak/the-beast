@@ -3,7 +3,7 @@
 'use strict';
 const Rain = {
   mode: 'auto', on: 0, k: 0, wet: 0, t: 45, flash: 0, bolt: 14, sky: 0, mats: null, built: 0,
-  odds: { cartagena: .6, jungle: .3, venice: .45, louisville: .5, montclair: .45, princeton: .45, rockville: .45, linc: .3, canyon: .25 },
+  odds: { cartagena: .6, jungle: .3, lagoon: .12, venice: .45, louisville: .5, montclair: .45, princeton: .45, rockville: .45, linc: .3, canyon: .25 },
   names: { auto: ['Auto', 'Changes by itself'], dry: ['Dry', 'Snow stays'], rain: ['Rain', 'Make it pour'] },
   menu() { return `<h3>Weather</h3><div class="grid four">${Object.keys(this.names).map(k => `<button class="opt${k === this.mode ? ' cur' : ''}" data-sky="${k}">${this.names[k][0]}<small>${this.names[k][1]}</small></button>`).join('')}</div>`; },
   pick(m) { this.mode = m; if (m === 'rain') this.on = 1; else if (m === 'dry') this.on = 0; else this.t = 30 + Math.random() * 40; document.querySelectorAll('#menu [data-sky]').forEach(b => b.classList.toggle('cur', b.dataset.sky === m)); },

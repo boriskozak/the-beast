@@ -260,5 +260,6 @@ Object.assign(REGIONS, {
   venice: { late: 'js/venice.js', name: 'Venice', state: 'Italy', boat: 1, spawn: [-228, 21, 2.2], hour: 17.6, fog: [160, 900] },
   rockville: { late: 'js/rockville.js', name: 'Rockville', state: 'Maryland', spawn: [-150, -250, Math.PI / 2], hour: 7.4, fog: [150, 1000] },
   cartagena: { late: 'js/cartagena.js', name: 'Cartagena', state: 'Colombia', spawn: [-40, 315, Math.PI / 2], hour: 16.8, fog: [220, 1150] },
-  jungle: { late: 'js/jungle.js', name: 'Jungle river', state: 'In the hills behind Cartagena', spawn: [306, -28.6, -Math.PI / 2], hour: 16.9, fog: [24, 320] }/*+places*/
+  jungle: { late: 'js/jungle.js', name: 'Jungle river', state: 'In the hills behind Cartagena', spawn: [306, -28.6, -Math.PI / 2], hour: 16.9, fog: [24, 320] },
+  lagoon: { extra: ['js/jungle.js', 'js/lagoon.js'], make: () => window.Lagoon(), name: 'The drop', state: 'Where the jungle river ends', spawn: [272, 15, -Math.PI / 2], hour: 17.9, fog: [70, 820] }/*+places*/
 });
