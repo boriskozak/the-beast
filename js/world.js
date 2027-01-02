@@ -35,7 +35,7 @@ if(gRock>.003){ bool ax=abs(wn.x)>abs(wn.z); vec2 uv=ax?vWP.zy:vWP.xy; float S=$
 const tuckM = new T3.Matrix4();
 class Region {
   constructor(def) {
-    this.def = def; this.half = def.size / 2; this.n = def.n; this.cell = def.size / def.n; this.g = new T3.Group(); this.hash = new Map(); this.knock = []; this.tick = []; this.ramps = []; this.spots = def.spots; this.stops = def.stops || []; this.exits = []; this.pads = []; this.lod = []; this.traffic = [];
+    this.def = def; this.half = def.size / 2; this.n = def.n; this.cell = def.size / def.n; this.g = new T3.Group(); this.hash = new Map(); this.knock = []; this.tick = []; this.ramps = []; this.spots = def.spots || []; this.stops = def.stops || []; this.exits = []; this.pads = []; this.lod = []; this.traffic = [];
     this.R = rng(def.seed || 1); this.big = []; this.waterY = def.waterY ?? -999;
     this.heights(); this.terrain(); this.roadMeshes(); if (def.waterY !== undefined) this.water(); def.build(this); this.shade(); this.berms(); this.flushTrees(); this.makeTraffic();
   }

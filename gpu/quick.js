@@ -223,6 +223,7 @@
       own2 = p.__own;
       if (own2 < 20) break;
     }
+    if (own2 === 16) return 16; // this place wants it ready before the drive, seen or not
     if (!o.frustumCulled && !o.isInstancedMesh) return own2 === 20 ? part(o, m) : own2 || 300;
     let s = o.boundingSphere;
     if (!s) {
