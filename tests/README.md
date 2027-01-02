@@ -23,7 +23,7 @@ node tour.js .. gl ipad
 
 - **gpu or gl:** the new graphics (WebGPU) or the older ones (WebGL).
 - **Size:** `tiny`, `phone`, `wide`, `ipad` or `ipadtall`.
-- **Region:** `harmony`, `louisville`, `yosemite`, `tremblant`, `canyon`, `montclair`, `linc`, `princeton`, `venice`, `rockville` or `cartagena`.
+- **Region:** `harmony`, `louisville`, `yosemite`, `tremblant`, `canyon`, `montclair`, `linc`, `princeton`, `venice`, `rockville`, `cartagena`, `jungle` or `lagoon`.
 
 The top line of every script lists its arguments.
 
@@ -58,6 +58,12 @@ Online tests use a small relay on your own computer, never the public ones. Voic
 - `rain.js`, `rainlogic.js`, `light.js`: rain, wet roads, water and sky.
 - `steal.js`, `gear.js`, `crew.js`: borrowed cars, things to carry, calls and jobs.
 - `princeton.js`, `venice.js`, `rockville.js`, `cartagena.js`: each side trip from start to finish, with pictures.
+- `river.js`, `drop.js`: drive up the jungle river and over the falls, with pictures on the way.
+- `falls.js`: going over the falls slowly, backwards or off centre, and getting unstuck at the bottom.
+- `rivals.js`: a race from start to finish, and where the other vans are.
+- `inout.js`: in and out of the jungle, the lagoon and Cartagena, with the map, weather and sound checked in each.
+- `onfoot.js`: walking, running and stopping, and that no arm or leg jumps.
+- `pictures.js`: a picture of any spot from behind the van.
 - `quit*.js`: leaving each side trip halfway, and retrying a failed download.
 - `racecheck.js`: an autopilot drives a race course and lists the slow spots.
 
@@ -65,6 +71,7 @@ Online tests use a small relay on your own computer, never the public ones. Voic
 - `load.js`: loading time, step by step, on a slowed-down phone.
 - `coldstart.js`: how long the picture stands still in the first minute. It needs a file made by `shaders.js`.
 - `perf.js`: how play feels on a slowed-down phone, with real touches.
+- `freeze.js`: what the graphics still have to build after arriving somewhere, which should be nothing.
 - `arrive.js`, `hitch.js`: long stops after travelling, and single slow frames.
 - `fps.js`, `thinkcost.js`, `drawcost.js`: time per frame, in total, for the game's own work, and for drawing.
 - `split.js`, `parts.js`, `block.js`, `onscreen.js`: what a frame's time and triangles go to.
